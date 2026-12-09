@@ -548,6 +548,22 @@ def rules() -> dict[str, Any]:
     }
 
 
+@app.get("/api/rules/ce3/evaluate")
+def ce3_evaluate(e: list[str] = Query(default_factory=list)) -> dict[str, Any]:
+    """Run the shipped CE 3.0 tier rule over a hypothetical set of matched elements.
+
+    The landing page lets a visitor toggle the five data elements and watch the verdict
+    move. That interaction is served from here rather than computed in the browser, so the
+    page is demonstrating the rulebook the engine actually runs instead of a JavaScript
+    paraphrase of it that can quietly drift.
+
+    Read-only by construction: it takes element names, not a case, and reaches no store.
+    """
+    from rules.ce3 import v2026_04 as ce3
+
+    return ce3.explain_elements(e)
+
+
 @app.get("/api/packet/{dispute_id}")
 def packet(dispute_id: str) -> dict[str, Any]:
     """Assemble the CE 3.0 evidence bundle for human review. Never auto-submitted."""

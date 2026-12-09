@@ -583,3 +583,84 @@ def _dedupe(items: Iterable[str]) -> list[str]:
             seen.add(i)
             out.append(i)
     return out
+
+
+# --- Hypothetical evaluation -------------------------------------------------------------
+
+
+def explain_elements(matched: Iterable[str]) -> dict[str, Any]:
+    """Verdict for a hypothetical set of matched elements, with the naive reading beside it.
+
+    This exists so a caller can ask "what would the gate say if exactly these elements
+    matched?" without inventing a transaction. The landing page uses it to let a visitor
+    toggle elements and watch the verdict move.
+
+    It lives in the rulebook rather than in the API or the browser on purpose. The tier
+    logic is the single most load-bearing piece of code in AEGIS, and a second copy of it
+    written in JavaScript to make a web page feel responsive is a copy that drifts -- at
+    which point the site is demonstrating a rule the engine does not implement. One
+    definition, called from everywhere.
+
+    Read-only. Scores nothing, stores nothing, submits nothing.
+    """
+    known = set(MAIN_ELEMENTS) | set(SECONDARY_ELEMENTS)
+    picked = [e for e in dict.fromkeys(matched) if e in known]
+    main = [e for e in picked if ELEMENT_TIER[e] == "main"]
+    secondary = [e for e in picked if ELEMENT_TIER[e] == "secondary"]
+
+    qualified = _qualifies(main, secondary)
+    naive = NAIVE_RULE_FOR_CONTRAST(main, secondary)
+    m, s = len(main), len(secondary)
+
+    if m >= 2:
+        reason = "Two Main elements match. They anchor each other, so the pair qualifies."
+    elif m == 1 and s >= 1:
+        reason = (
+            f"{ELEMENT_LABELS[main[0]]} anchors the match as a Main element, and "
+            f"{ELEMENT_LABELS[secondary[0]]} completes the pair."
+        )
+    elif m == 1:
+        reason = (
+            f"{ELEMENT_LABELS[main[0]]} is a valid anchor, but a Main element cannot "
+            "qualify alone. It needs a second Main or any one Secondary."
+        )
+    elif s >= 2:
+        reason = (
+            "No Main element matched. These are all Secondary, and Visa does not accept a "
+            "Secondary-only combination however many of them match -- every qualifying pair "
+            "needs a Main anchor."
+        )
+    elif s == 1:
+        reason = (
+            f"{ELEMENT_LABELS[secondary[0]]} is Secondary. It cannot anchor a pair on its "
+            "own, and no Main element matched."
+        )
+    else:
+        reason = "Nothing matched across the disputed order and its priors."
+
+    # The single cheapest element to capture that would flip a blocked verdict. Device
+    # fingerprint leads when there is no anchor: it is Main, so it qualifies on its own
+    # against any existing element, and it is the one most merchants simply never switched on.
+    unlock: str | None = None
+    if not qualified:
+        if m == 0:
+            unlock = DEVICE_SLOT
+        elif m == 1 and s == 0:
+            unlock = "customer_email"
+
+    return {
+        "rule_version": RULE_VERSION,
+        "matched": picked,
+        "main_matched": main,
+        "secondary_matched": secondary,
+        "qualified": qualified,
+        "naive_qualified": naive,
+        # The whole point of the contrast: the naive reading says yes where the real rule
+        # says no. That gap is not academic -- it is 49 of the 146 real chargebacks that
+        # reached this gate in our run.
+        "disagree": naive and not qualified,
+        "reason": reason,
+        "unlock": unlock,
+        "unlock_label": ELEMENT_LABELS[unlock] if unlock else None,
+        "unlock_advice": REMEDIATION[unlock] if unlock else None,
+    }

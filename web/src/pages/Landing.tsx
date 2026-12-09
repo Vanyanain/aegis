@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { count, get, pct } from "../api";
 import ScrollHero from "../components/ScrollHero";
 import ScrollFX from "../components/ScrollFX";
+import GateLab from "../components/GateLab";
+import Pipeline from "../components/Pipeline";
+import Tally from "../components/Tally";
 
 /* The marketing page, built on Mercury's section rhythm: a tall hero with a moving product
  * shot, then alternating feature bands, a statistics band, and a closing call to action over
@@ -22,6 +25,7 @@ type Qual = {
   n_assessable: number;
   funnel: { cleared_prior_gate: number; qualified: number; blocked_no_main_anchor: number };
   naive_false_positives: number;
+  naive_false_positive_inr: number;
 };
 type Rings = { lift: number; n_rings: number };
 type SideB = { held_out: { recall: number; precision: number; fpr: number } };
@@ -52,6 +56,7 @@ const DWELL_MS = 6500;
  * Keeping the href (middle-click, copy link, and the status bar all still work) and
  * handling the click ourselves gives the link the behaviour it advertises. */
 const NAV = [
+  { id: "gate", label: "Try the rule" },
   { id: "problem", label: "The problem" },
   { id: "evidence", label: "Evidence" },
   { id: "numbers", label: "Results" },
@@ -227,6 +232,38 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* ---------------- the system as a flow ---------------- */}
+      <section className="sec" id="pipeline">
+        <div className="lp-wrap">
+          <div className="sec-head" data-reveal="rise">
+            <div className="eyebrow">The pipeline</div>
+            <h2 className="sec-h">Half of this runs before a dispute exists.</h2>
+            <p className="sec-sub">
+              Every node carries what it actually produced in our run. The drop in the middle
+              is the part no vendor markets: by the time a chargeback arrives, the evidence
+              that decides it was either captured months ago or never captured at all.
+            </p>
+          </div>
+          <Pipeline q={q} rings={rings} sideb={sideb} />
+        </div>
+      </section>
+
+      {/* ---------------- the rule, made playable ---------------- */}
+      <section className="sec" id="gate">
+        <div className="lp-wrap">
+          <div className="sec-head" data-reveal="rise">
+            <div className="eyebrow">Try the rule</div>
+            <h2 className="sec-h">Don't take the rulebook on trust. Operate it.</h2>
+            <p className="sec-sub">
+              Switch on whatever your checkout actually captured. The verdict comes back from
+              the same module that produced the funnel above — and the common misreading runs
+              beside it, so you can see exactly where it would have lied to you.
+            </p>
+          </div>
+          <GateLab />
+        </div>
+      </section>
+
       {/* ---------------- the problem, as a scene ---------------- */}
       <Scene
         id="problem"
@@ -366,21 +403,27 @@ export default function Landing() {
 
           <div className="evals">
             <div data-reveal="rise">
-              <div className="eval-n eval-n-inv">{sideb ? pct(sideb.held_out.precision, 0) : "84%"}</div>
+              <div className="eval-n eval-n-inv">
+                <Tally to={sideb?.held_out.precision ?? 0.844} format={(x) => pct(x, 0)} />
+              </div>
               <div className="eval-l eval-l-inv">
                 forensic precision on real receipt photographs, at a{" "}
                 {sideb ? pct(sideb.held_out.fpr, 1) : "8.2%"} false-positive rate
               </div>
             </div>
             <div data-reveal="rise">
-              <div className="eval-n eval-n-inv">{a?.temporal ? a.temporal.pr_auc.toFixed(3) : "0.475"}</div>
+              <div className="eval-n eval-n-inv">
+                <Tally to={a?.temporal?.pr_auc ?? 0.475} format={(x) => x.toFixed(3)} />
+              </div>
               <div className="eval-l eval-l-inv">
                 PR-AUC predicting chargebacks forward in time. A random split would report{" "}
                 {a?.random_split ? a.random_split.pr_auc.toFixed(3) : "0.703"}.
               </div>
             </div>
             <div data-reveal="rise">
-              <div className="eval-n eval-n-inv">{rings ? `${rings.lift.toFixed(1)}×` : "2.0×"}</div>
+              <div className="eval-n eval-n-inv">
+                <Tally to={rings?.lift ?? 1.98} format={(x) => x.toFixed(1) + "×"} />
+              </div>
               <div className="eval-l eval-l-inv">
                 chargeback lift inside abuse rings found by shared device fingerprint
               </div>

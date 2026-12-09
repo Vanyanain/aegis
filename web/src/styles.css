@@ -412,7 +412,7 @@ details summary::-webkit-details-marker { color: var(--ink-4); }
 .lp-nav-links a.on { color: var(--indigo); }
 
 /* Anchor targets stop clear of the 62px sticky header instead of sliding under it. */
-#tour, #problem, #evidence, #numbers, #honesty { scroll-margin-top: 62px; }
+#tour, #pipeline, #gate, #problem, #evidence, #numbers, #honesty { scroll-margin-top: 62px; }
 @media (max-width: 860px) { .lp-nav-links { display: none; } }
 
 .lp-btn {
@@ -1052,3 +1052,235 @@ html.fx-ready [data-reveal] { opacity: 0; }
   padding-top: 20px; border-top: 1px solid var(--line);
 }
 .eval-note-inv { color: #a08b96; border-top-color: #4d3740; }
+
+/* --- the playable CE 3.0 gate -------------------------------------------- */
+
+/* Dark panel on a light page. The console this page is selling is a working tool, and the
+ * switch in surface says so: everything above is argument, this is the machine. */
+.gl { margin-top: 46px; }
+
+.gl-panel {
+  --gl-bg: #1d1218;
+  --gl-bg-2: #261820;
+  --gl-line: #3b2832;
+  --gl-ink: #f6eaf0;
+  --gl-ink-2: #c3a6b4;
+  --gl-ink-3: #927885;
+  --gl-rose: #f3a3c0;
+  --gl-ok: #6fcfa6;
+  --gl-no: #f08c86;
+  --gl-warn: #f0c070;
+
+  position: relative;
+  border-radius: 16px;
+  background:
+    radial-gradient(900px 340px at 18% -10%, rgba(243,163,192,.16), transparent 62%),
+    radial-gradient(700px 300px at 92% 115%, rgba(160,120,220,.14), transparent 60%),
+    var(--gl-bg);
+  border: 1px solid var(--gl-line);
+  box-shadow: 0 30px 80px rgba(70, 30, 50, .26);
+  overflow: hidden;
+}
+
+.gl-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 18px; border-bottom: 1px solid var(--gl-line);
+  background: rgba(255,255,255,.02);
+}
+.gl-live {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--gl-ink-2);
+}
+.gl-live i {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--gl-ok);
+  box-shadow: 0 0 0 0 rgba(111,207,166,.6); animation: gl-pulse 2.4s ease-out infinite;
+}
+@keyframes gl-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(111,207,166,.55); }
+  70%  { box-shadow: 0 0 0 7px rgba(111,207,166,0); }
+  100% { box-shadow: 0 0 0 0 rgba(111,207,166,0); }
+}
+.gl-ver {
+  margin-left: auto; font-family: var(--mono); font-size: 10.5px; color: var(--gl-ink-3);
+}
+
+.gl-body { display: grid; grid-template-columns: 340px 1fr; }
+@media (max-width: 940px) { .gl-body { grid-template-columns: 1fr; } }
+
+.gl-picks { padding: 20px 18px; border-right: 1px solid var(--gl-line); }
+@media (max-width: 940px) { .gl-picks { border-right: none; border-bottom: 1px solid var(--gl-line); } }
+
+.gl-group + .gl-group { margin-top: 20px; }
+.gl-group-h {
+  display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  font-size: 12px; font-weight: 600; color: var(--gl-ink);
+  margin-bottom: 9px; letter-spacing: .01em;
+}
+.gl-group-h span { font-size: 11px; font-weight: 400; color: var(--gl-ink-3); }
+
+.gl-chip {
+  display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
+  padding: 10px 12px; margin-bottom: 6px; border-radius: 10px;
+  background: var(--gl-bg-2); border: 1px solid var(--gl-line); color: var(--gl-ink-2);
+  transition: background .15s, border-color .15s, color .15s, transform .12s;
+}
+.gl-chip:hover { border-color: #55394a; transform: translateX(2px); }
+.gl-chip.on { background: #33202c; border-color: #7a4660; color: var(--gl-ink); }
+
+.gl-box {
+  width: 16px; height: 16px; border-radius: 5px; flex: none;
+  border: 1.5px solid #5d4150; background: transparent;
+  transition: background .15s, border-color .15s;
+  position: relative;
+}
+.gl-chip.on .gl-box { background: var(--gl-rose); border-color: var(--gl-rose); }
+.gl-chip.on .gl-box::after {
+  content: ""; position: absolute; left: 4.5px; top: 1px;
+  width: 4px; height: 8px; border: solid #2a151f; border-width: 0 2px 2px 0;
+  transform: rotate(42deg);
+}
+
+.gl-chip-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gl-chip-label { font-size: 13px; font-weight: 500; line-height: 1.25; }
+.gl-chip-hint { font-size: 11px; color: var(--gl-ink-3); line-height: 1.3; }
+
+.gl-tier {
+  margin-left: auto; flex: none;
+  font-family: var(--mono); font-size: 8.5px; letter-spacing: .1em;
+  padding: 3px 6px; border-radius: 4px;
+  background: rgba(255,255,255,.05); color: var(--gl-ink-3);
+}
+.gl-main.on .gl-tier { background: rgba(243,163,192,.16); color: var(--gl-rose); }
+
+.gl-out { padding: 20px 20px 22px; min-width: 0; }
+
+.gl-verdicts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 560px) { .gl-verdicts { grid-template-columns: 1fr; } }
+
+.gl-verdict {
+  padding: 15px 16px; border-radius: 12px;
+  background: var(--gl-bg-2); border: 1px solid var(--gl-line);
+  transition: border-color .2s, background .2s;
+}
+.gl-v-label { font-size: 11.5px; color: var(--gl-ink-2); line-height: 1.3; }
+.gl-v-state {
+  font-family: var(--mono); font-size: 21px; font-weight: 700; letter-spacing: -.01em;
+  margin: 9px 0 5px; transition: color .2s;
+}
+.gl-v-note { font-family: var(--mono); font-size: 10px; color: var(--gl-ink-3); }
+
+.gl-real.yes { border-color: rgba(111,207,166,.42); background: rgba(111,207,166,.07); }
+.gl-real.yes .gl-v-state { color: var(--gl-ok); }
+.gl-real.no  { border-color: rgba(240,140,134,.38); background: rgba(240,140,134,.06); }
+.gl-real.no  .gl-v-state { color: var(--gl-no); }
+/* The naive column is deliberately never celebrated: a "QUALIFIES" here is not good news,
+ * it is the failure mode being demonstrated. It stays grey whatever it says. */
+.gl-naive .gl-v-state { color: var(--gl-ink-2); }
+
+.gl-reason {
+  margin: 15px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--gl-ink-2);
+}
+
+.gl-warn {
+  margin-top: 14px; padding: 13px 15px; border-radius: 11px;
+  background: rgba(240,192,112,.08); border: 1px solid rgba(240,192,112,.3);
+  font-size: 12.5px; line-height: 1.55; color: #e8d2b4;
+}
+.gl-warn strong { display: block; color: var(--gl-warn); font-weight: 600; margin-bottom: 4px; }
+.gl-warn b { color: #fff; font-weight: 650; }
+
+.gl-unlock {
+  margin-top: 12px; padding: 13px 15px; border-radius: 11px;
+  background: rgba(255,255,255,.03); border: 1px solid var(--gl-line);
+}
+.gl-unlock-h {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--gl-rose); margin-bottom: 6px;
+}
+.gl-unlock p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--gl-ink-2); }
+
+/* --- pipeline diagram ---------------------------------------------------- */
+
+.pl { margin-top: 42px; }
+
+.pl-band {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-3); margin-bottom: 12px;
+}
+.pl-band::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.pl-band-b { margin: 12px 0 0; }
+
+.pl-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 34px; }
+@media (max-width: 1000px) { .pl-row { grid-template-columns: repeat(2, 1fr); gap: 28px 34px; } }
+@media (max-width: 560px)  { .pl-row { grid-template-columns: 1fr; gap: 16px; } }
+
+.pl-node {
+  position: relative;
+  padding: 15px 16px 14px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(120,60,85,.05);
+  transition: border-color .18s, box-shadow .18s, transform .18s;
+}
+.pl-node:hover {
+  border-color: var(--line-2); transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(120,60,85,.12);
+}
+
+.pl-node-h { display: flex; align-items: center; gap: 8px; }
+.pl-dot {
+  width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--ink-4);
+}
+.pl-rose  .pl-dot { background: var(--indigo); }
+.pl-red   .pl-dot { background: var(--red); }
+.pl-teal  .pl-dot { background: var(--teal); }
+.pl-slate .pl-dot { background: var(--line-2); }
+
+.pl-title { font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: -.005em; }
+.pl-sub { font-size: 11.5px; color: var(--ink-3); margin: 4px 0 11px; line-height: 1.35; }
+
+.pl-stat {
+  font-family: var(--mono); font-variant-numeric: tabular-nums;
+  font-size: 23px; font-weight: 600; letter-spacing: -.03em; line-height: 1; color: var(--ink);
+}
+.pl-red   .pl-stat { color: var(--red); }
+.pl-amber .pl-stat { color: var(--amber); }
+.pl-amber .pl-dot  { background: var(--amber); }
+.pl-teal .pl-stat { color: var(--teal); }
+.pl-rose .pl-stat { color: var(--indigo); }
+.pl-stat-l { font-size: 11px; color: var(--ink-3); margin-top: 6px; line-height: 1.3; }
+
+/* The connector. A travelling dash reads as flow without costing a single frame of
+ * JavaScript -- it is one background-position animation, and it stops dead under
+ * prefers-reduced-motion. */
+.pl-link {
+  position: absolute; top: 50%; left: 100%; width: 34px; height: 2px;
+  transform: translateY(-50%);
+  background-image: linear-gradient(90deg, var(--line-2) 0 6px, transparent 6px 12px);
+  background-size: 12px 2px;
+  animation: pl-flow 1.1s linear infinite;
+}
+.pl-link::after {
+  content: ""; position: absolute; right: -1px; top: 50%;
+  width: 5px; height: 5px; transform: translateY(-50%) rotate(45deg);
+  border-top: 1.5px solid var(--line-2); border-right: 1.5px solid var(--line-2);
+}
+@keyframes pl-flow { to { background-position: 12px 0; } }
+@media (max-width: 1000px) { .pl-row .pl-node:nth-child(2n) .pl-link { display: none; } }
+@media (max-width: 560px)  { .pl-link { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pl-link { animation: none; } }
+
+.pl-drop {
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+  padding: 16px 0 14px;
+}
+.pl-drop-line {
+  width: 2px; height: 26px;
+  background: linear-gradient(180deg, var(--line-2), var(--red-line));
+}
+.pl-drop-note {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--red); padding: 4px 9px; border-radius: 999px;
+  background: var(--red-soft); border: 1px solid var(--red-line);
+}
