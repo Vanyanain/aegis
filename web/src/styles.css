@@ -1284,3 +1284,41 @@ html.fx-ready [data-reveal] { opacity: 0; }
   color: var(--red); padding: 4px 9px; border-radius: 999px;
   background: var(--red-soft); border: 1px solid var(--red-line);
 }
+
+/* --- pipeline motion ----------------------------------------------------- */
+
+/* The node the pulse is currently on. Lifts toward the reader using the same Z language as
+ * the reveals, so the walk reads as part of the page rather than an effect bolted on. */
+.pl-node.on {
+  border-color: var(--indigo-line);
+  box-shadow: 0 14px 34px rgba(194, 69, 111, .15);
+  transform: translateY(-3px);
+}
+.pl-node.on .pl-dot { box-shadow: 0 0 0 4px rgba(194, 69, 111, .16); }
+.pl-node.on .pl-title { color: var(--indigo-ink); }
+
+/* A light running the connector ahead of the pulse. Keyed on the step in the component, so
+ * the element is replaced and the animation restarts cleanly each pass rather than needing
+ * to be rewound. */
+.pl-link::before {
+  content: ""; position: absolute; top: 50%; left: 0;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--indigo); transform: translate(-50%, -50%);
+  box-shadow: 0 0 10px 2px rgba(194, 69, 111, .45);
+  opacity: 0;
+}
+.pl-link.hot { background-image: linear-gradient(90deg, var(--indigo-line) 0 6px, transparent 6px 12px); }
+.pl-link.hot::before { animation: pl-travel 1.15s cubic-bezier(.4, 0, .25, 1); }
+.pl-link.hot::after { border-color: var(--indigo); }
+
+@keyframes pl-travel {
+  0%   { left: 0;    opacity: 0; }
+  18%  { opacity: 1; }
+  82%  { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-node.on { transform: none; box-shadow: 0 1px 2px rgba(120,60,85,.05); }
+  .pl-link.hot::before { animation: none; }
+}
