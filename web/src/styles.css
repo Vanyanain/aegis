@@ -409,6 +409,10 @@ details summary::-webkit-details-marker { color: var(--ink-4); }
 .lp-nav-links a { font-size: 13.5px; color: var(--ink-2); font-weight: 500; }
 .lp-nav-links a:hover { color: var(--ink); }
 .lp-nav .lp-btn { margin-left: auto; }
+.lp-nav-links a.on { color: var(--indigo); }
+
+/* Anchor targets stop clear of the 62px sticky header instead of sliding under it. */
+#tour, #problem, #evidence, #numbers, #honesty { scroll-margin-top: 62px; }
 @media (max-width: 860px) { .lp-nav-links { display: none; } }
 
 .lp-btn {
@@ -994,9 +998,13 @@ html.fx-ready [data-reveal] { opacity: 0; }
 /* --- numbered step tour ------------------------------------------------- */
 
 .tour { display: grid; grid-template-columns: 268px 1fr; gap: 26px; align-items: start; }
+/* The demo panel carries a top margin for when it stands alone under a heading. Inside the
+ * tour it sits in a grid column beside the steps, and that margin is what dropped the browser
+ * chrome 60px below step 1 -- two columns that should start on the same line, visibly out. */
+.tour .lp-demo { margin-top: 0; }
 @media (max-width: 1000px) { .tour { grid-template-columns: 1fr; } }
 
-.tour-steps { display: flex; flex-direction: column; gap: 4px; }
+.tour-steps { display: flex; flex-direction: column; gap: 2px; }
 @media (max-width: 1000px) {
   .tour-steps { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
 }
@@ -1017,8 +1025,8 @@ html.fx-ready [data-reveal] { opacity: 0; }
   background: var(--surface-3); color: var(--ink-3); margin-top: 1px;
 }
 .tour-step.on .tour-n { background: var(--indigo); color: #fff; }
-.tour-label { font-size: 13.5px; font-weight: 550; line-height: 1.35; }
-.tour-blurb { font-size: 12.5px; color: var(--ink-3); margin-top: 4px; line-height: 1.45; }
+.tour-label { display: block; font-size: 13.5px; font-weight: 550; line-height: 1.35; }
+.tour-blurb { display: block; font-size: 12.5px; color: var(--ink-3); margin-top: 4px; line-height: 1.45; }
 .tour-step.on .tour-blurb { color: var(--ink-2); }
 
 /* --- evaluation stat row ------------------------------------------------ */

@@ -44,14 +44,29 @@ const SCREENS = [
 
 const DWELL_MS = 6500;
 
+/* The header links scroll; they do not navigate.
+ *
+ * This app mounts under HashRouter, where the location hash IS the route. An ordinary
+ * href="#numbers" therefore asked the router for a page called /numbers, found no match,
+ * and left the visitor on a blank screen -- which is why every header link went nowhere.
+ * Keeping the href (middle-click, copy link, and the status bar all still work) and
+ * handling the click ourselves gives the link the behaviour it advertises. */
+const NAV = [
+  { id: "problem", label: "The problem" },
+  { id: "evidence", label: "Evidence" },
+  { id: "numbers", label: "Results" },
+  { id: "honesty", label: "Method" },
+];
+
 /* A full-bleed footage section. Scrolling moves through a scene rather than past a card.
  * The video is a background: muted, looping, inert, and always behind a grade heavy enough
  * to keep type readable. */
-function Scene({ src, kicker, stat, heading, children }: {
-  src: string; kicker?: string; stat?: string; heading: string; children?: React.ReactNode;
+function Scene({ id, src, kicker, stat, heading, children }: {
+  id?: string; src: string; kicker?: string; stat?: string; heading: string;
+  children?: React.ReactNode;
 }) {
   return (
-    <section className="scene">
+    <section className="scene" id={id}>
       <video className="scene-media" src={src} muted loop autoPlay playsInline
              preload="metadata" aria-hidden="true" />
       <div className="scene-glow" aria-hidden="true" />
@@ -71,6 +86,7 @@ export default function Landing() {
   const [sideb, setSideb] = useState<SideB | null>(null);
   const [a, setA] = useState<any>(null);
   const [active, setActive] = useState(0);
+  const [here, setHere] = useState("");
   const [playing, setPlaying] = useState(true);
   const timer = useRef<number | null>(null);
 
@@ -93,6 +109,32 @@ export default function Landing() {
     return () => { if (timer.current) window.clearTimeout(timer.current); };
   }, [active, playing]);
 
+  const jump = (e: React.MouseEvent, id: string) => {
+    e.preventDefault();
+    const el = document.getElementById(id);
+    if (!el) return;
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+  };
+
+  // Light the link for whatever section is on screen, so the header reports position
+  // rather than just offering destinations.
+  useEffect(() => {
+    const els = NAV.map((n) => document.getElementById(n.id)).filter(Boolean) as HTMLElement[];
+    if (!els.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const seen = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (seen) setHere(seen.target.id);
+      },
+      { rootMargin: "-62px 0px -55% 0px", threshold: [0.12, 0.5] }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
   // HashRouter reads its query string from inside the hash, so ?embed=1 goes after the route.
   const src = useMemo(
     () => `${location.pathname}${SCREENS[active].path}?embed=1`,
@@ -107,10 +149,16 @@ export default function Landing() {
         <div className="lp-wrap lp-nav-inner">
           <div className="lp-logo">AEGIS</div>
           <nav className="lp-nav-links">
-            <a href="#problem">The problem</a>
-            <a href="#evidence">Evidence</a>
-            <a href="#numbers">Results</a>
-            <a href="#honesty">Method</a>
+            {NAV.map((n) => (
+              <a
+                key={n.id}
+                href={`#${n.id}`}
+                className={here === n.id ? "on" : ""}
+                onClick={(e) => jump(e, n.id)}
+              >
+                {n.label}
+              </a>
+            ))}
           </nav>
           <Link to="/console" className="lp-btn lp-btn-primary">Open console</Link>
         </div>
@@ -181,6 +229,7 @@ export default function Landing() {
 
       {/* ---------------- the problem, as a scene ---------------- */}
       <Scene
+        id="problem"
         src="/video/bg-macro.mp4"
         kicker="The problem"
         heading="The only rule that wins is decided months before the fight."
