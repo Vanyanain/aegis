@@ -851,7 +851,13 @@ details summary::-webkit-details-marker { color: var(--ink-4); }
 /* Over the dark bands the petals would otherwise vanish into the plum; screen
    blending lifts them back out without touching the type. */
 .lp-band-dark, .lp-footer { position: relative; z-index: 2; }
-.lp-wrap, .lp-nav, .sh-scenes, .sh-simple { position: relative; z-index: 2; }
+/* .lp-nav is deliberately NOT in this list. It declares position:sticky with z-index:40
+ * above; this helper has the same specificity and comes later, so including it here
+ * silently reset the header to position:relative and z-index:2 -- the header scrolled away
+ * with the page, and the 62px that anchor jumps reserve for it showed as a white band above
+ * the section you landed on. Sticky already creates its own stacking context, so the header
+ * never needed this rule. */
+.lp-wrap, .sh-scenes, .sh-simple { position: relative; z-index: 2; }
 
 /* Perspective on the sections is what makes the Z-motion in the reveals real.
    Without an ancestor that establishes it, translateZ does nothing at all. */
