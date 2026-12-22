@@ -1544,7 +1544,7 @@ html.fx-ready [data-reveal] { opacity: 0; }
  */
 .gw {
   position: relative;
-  padding: 72px 0 0;
+  padding: clamp(36px, 5.5vh, 68px) 0 0;
   color: #fff;
   overflow: hidden;
   transition: background 0.6s ease;
@@ -1557,7 +1557,6 @@ html.fx-ready [data-reveal] { opacity: 0; }
   grid-template-columns: 1.15fr 0.85fr;
   gap: 48px;
   align-items: center;
-  min-height: 420px;
 }
 
 .gw-code {
@@ -1608,9 +1607,9 @@ html.fx-ready [data-reveal] { opacity: 0; }
  * so the number arrives as an object rather than as text. */
 .gw-right { display: flex; justify-content: center; }
 .gw-capsule {
-  width: 300px;
-  padding: 54px 34px;
-  border-radius: 160px;
+  width: 284px;
+  padding: 44px 32px;
+  border-radius: 150px;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(3px);
@@ -1674,7 +1673,7 @@ html.fx-ready [data-reveal] { opacity: 0; }
 .gw-foot {
   max-width: var(--wrap, 1180px);
   margin: 0 auto;
-  padding: 26px 28px 40px;
+  padding: clamp(14px, 2.4vh, 24px) 28px clamp(22px, 3.6vh, 36px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1735,7 +1734,11 @@ html.fx-ready [data-reveal] { opacity: 0; }
 .gw-ring-btn:active { transform: scale(0.94); }
 
 /* The default focus ring is a blue halo that belongs to no palette on this page. */
-.gw-ring-btn:focus-visible,
+.gw-ring-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
 .gw-dot:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.9);
   outline-offset: 3px;
