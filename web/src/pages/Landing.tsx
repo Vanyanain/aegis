@@ -5,6 +5,8 @@ import ScrollHero from "../components/ScrollHero";
 import ScrollFX from "../components/ScrollFX";
 import GateLab from "../components/GateLab";
 import GapWalk from "../components/GapWalk";
+import RayField from "../components/RayField";
+import BloomBackdrop from "../components/BloomBackdrop";
 import Pipeline from "../components/Pipeline";
 import DisputeLine from "../components/DisputeLine";
 import Tally from "../components/Tally";
@@ -427,7 +429,8 @@ export default function Landing() {
       </section>
 
       {/* ---------------- method / honesty ---------------- */}
-      <section className="lp-band lp-band-dark" id="honesty" data-parallax="0.05">
+      <section className="lp-band lp-band-dark has-rays" id="honesty" data-parallax="0.05">
+        <RayField />
         <div className="lp-wrap">
           <div className="sec-head center" data-reveal="rise">
             <div className="eyebrow eyebrow-inv">Evaluation</div>
@@ -481,8 +484,7 @@ export default function Landing() {
 
       {/* ---------------- final CTA, as the closing scene ---------------- */}
       <section className="scene scene-final">
-        <video className="scene-media" src="/video/bg-sky.mp4" muted loop autoPlay playsInline
-               preload="metadata" aria-hidden="true" />
+        <BloomBackdrop />
         <div className="scene-glow" aria-hidden="true" />
         <div className="scene-inner">
           <div className="scene-kicker">Get started</div>

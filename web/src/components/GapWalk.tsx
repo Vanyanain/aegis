@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import CensusBloom from "./CensusBloom";
 
 /* GapWalk -- the six walls a dispute actually hits, one at a time.
  *
@@ -296,6 +297,11 @@ export default function GapWalk({ q }: { q: Qual | null }) {
         if (Math.abs(d) > 40) go(idx + (d > 0 ? 1 : -1));
       }}
     >
+      <div className="gw-bloom" aria-hidden>
+        <CensusBloom gaps={gaps} active={cur.key} qualified={qualified} />
+      </div>
+      <div className="gw-scrim" aria-hidden />
+
       <div className="gw-inner">
         <div
           className={"gw-left " + (leaving ? "gw-out" : "gw-in")}
