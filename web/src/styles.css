@@ -2045,3 +2045,124 @@ html.fx-ready [data-reveal] { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .tcard { position: static; }
 }
+
+/* ---- FlowStory: copy walks, diagram lights the part being discussed ---- */
+.flow {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(26px, 4vw, 64px);
+  align-items: start;
+  margin-top: clamp(22px, 3vh, 40px);
+}
+.flow-step {
+  padding: clamp(26px, 5vh, 56px) 0;
+  border-top: 1px solid rgba(32, 16, 24, 0.1);
+  opacity: 0.38;
+  transition: opacity 0.35s ease;
+}
+.flow-step:first-child { border-top: 0; }
+.flow-step.is-on { opacity: 1; }
+.flow-n {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: #c2547c;
+  margin-bottom: 12px;
+}
+.flow-t {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  font-size: clamp(22px, 2.2vw, 31px);
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  margin: 0 0 12px;
+  color: #1d1016;
+}
+.flow-b {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.62;
+  color: rgba(29, 16, 22, 0.66);
+  max-width: 33em;
+}
+
+/* The panel holds still while the copy moves past it. */
+.flow-panelwrap { position: sticky; top: 92px; }
+.flow-panel {
+  background: #140d12;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  padding: 14px 14px 18px;
+  box-shadow: 0 26px 60px -34px rgba(20, 6, 14, 0.7);
+}
+.flow-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px 12px;
+}
+.flow-tag, .flow-count {
+  font: 10.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.flow-tag { color: #e0749b; }
+.flow-count { color: rgba(246, 238, 242, 0.42); }
+.flow-svg { display: block; width: 100%; height: auto; }
+
+.flow-band { fill: none; stroke: rgba(255, 255, 255, 0.09); stroke-dasharray: 4 5; transition: stroke 0.4s ease; }
+.flow-band.is-on { stroke: rgba(224, 116, 155, 0.4); }
+.flow-bandlabel {
+  font: 9px ui-monospace, Menlo, monospace;
+  letter-spacing: 0.14em;
+  fill: rgba(246, 238, 242, 0.3);
+  transition: fill 0.4s ease;
+}
+.flow-bandlabel.is-on { fill: rgba(224, 116, 155, 0.75); }
+
+.flow-edge { color: rgba(246, 238, 242, 0.2); transition: color 0.4s ease; }
+.flow-edge line, .flow-edge path { stroke: currentColor; stroke-width: 1.4; }
+.flow-edge.is-on { color: #e0749b; }
+/* Only the live edge animates, so the eye is pulled along the step being described
+   rather than everywhere at once. */
+.flow-edge.is-on line, .flow-edge.is-on path {
+  stroke-width: 2;
+  stroke-dasharray: 7 6;
+  animation: flowDash 0.9s linear infinite;
+}
+@keyframes flowDash { to { stroke-dashoffset: -26; } }
+
+.flow-pillbox { fill: #140d12; stroke: rgba(246, 238, 242, 0.16); transition: stroke 0.4s ease; }
+.flow-pillbox.is-on { stroke: #e0749b; }
+.flow-pill {
+  font: 9px ui-monospace, Menlo, monospace;
+  letter-spacing: 0.1em;
+  fill: rgba(246, 238, 242, 0.42);
+  text-anchor: middle;
+  transition: fill 0.4s ease;
+}
+.flow-pill.is-on { fill: #f4cada; }
+
+.flow-node rect {
+  fill: rgba(255, 255, 255, 0.035);
+  stroke: rgba(255, 255, 255, 0.1);
+  transition: fill 0.4s ease, stroke 0.4s ease;
+}
+.flow-node.is-on rect { fill: rgba(224, 116, 155, 0.14); stroke: #e0749b; }
+.flow-node text { transition: fill 0.4s ease; }
+.flow-node-t { font: 600 12px ui-sans-serif, -apple-system, "Segoe UI", sans-serif; fill: rgba(246,238,242,.5); }
+.flow-node-s { font: 500 21px Georgia, serif; fill: rgba(246,238,242,.6); }
+.flow-node-l { font: 9.5px ui-monospace, Menlo, monospace; fill: rgba(246,238,242,.32); }
+.flow-node.is-on .flow-node-t { fill: #fff; }
+.flow-node.is-on .flow-node-s { fill: #ffd9e6; }
+.flow-node.is-on .flow-node-l { fill: rgba(246,238,242,.6); }
+
+@media (max-width: 960px) {
+  .flow { grid-template-columns: 1fr; }
+  /* Diagram first, then the steps underneath it, still sticky so it stays in view. */
+  .flow-panelwrap { position: sticky; top: 76px; order: -1; }
+  .flow-step { padding: 26px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-edge.is-on line, .flow-edge.is-on path { animation: none; }
+}

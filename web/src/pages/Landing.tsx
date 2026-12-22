@@ -9,7 +9,7 @@ import GapWalk from "../components/GapWalk";
 import RayField from "../components/RayField";
 import EvidenceCard from "../components/EvidenceCard";
 import BloomBackdrop from "../components/BloomBackdrop";
-import Pipeline from "../components/Pipeline";
+import FlowStory from "../components/FlowStory";
 import DisputeLine from "../components/DisputeLine";
 import Tally from "../components/Tally";
 
@@ -169,12 +169,13 @@ export default function Landing() {
             <div className="eyebrow">The pipeline</div>
             <h2 className="sec-h">Half of this runs before a dispute exists.</h2>
             <p className="sec-sub">
-              Every node carries what it actually produced in our run. The drop in the middle
-              is the part no vendor markets: by the time a chargeback arrives, the evidence
-              that decides it was either captured months ago or never captured at all.
+              Follow the data down. Every node carries what it actually produced in our
+              run, and the drop in the middle is the part no vendor markets: by the time a
+              chargeback arrives, the evidence that decides it was either captured months
+              ago or never captured at all.
             </p>
           </div>
-          <Pipeline q={q} rings={rings} sideb={sideb} />
+          <FlowStory q={q} rings={rings} sideb={sideb} />
         </div>
       </section>
 
