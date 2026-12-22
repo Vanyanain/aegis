@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { count, get, pct } from "../api";
 import EntryHero from "../components/EntryHero";
+import Tour from "../components/Tour";
 import ScrollFX from "../components/ScrollFX";
 import GateLab from "../components/GateLab";
 import GapWalk from "../components/GapWalk";
@@ -35,24 +36,6 @@ type Qual = {
 };
 type Rings = { lift: number; n_rings: number };
 type SideB = { held_out: { recall: number; precision: number; fpr: number } };
-
-/* The tour reads as an investigation in order, not a set of tabs: what you can defend,
- * what the rulebook actually says about real disputes, whether the evidence is real, what
- * it costs to be wrong, and finally the numbers including the ones that disappoint. */
-const SCREENS = [
-  { path: "#/console", label: "See what you can defend",
-    blurb: "Portfolio readiness and the value at risk today." },
-  { path: "#/console/real", label: "Run the real rulebook",
-    blurb: "Visa's CE 3.0 gate over 20,663 actual chargebacks." },
-  { path: "#/console/disputes", label: "Open a case",
-    blurb: "Qualification on one side, evidence forensics on the other." },
-  { path: "#/console/costlab", label: "Price the decision",
-    blurb: "The threshold chosen in rupees, not in accuracy." },
-  { path: "#/console/metrics", label: "Check the working",
-    blurb: "Held-out metrics, including the unflattering ones." },
-];
-
-const DWELL_MS = 6500;
 
 /* The header links scroll; they do not navigate.
  *
@@ -97,10 +80,7 @@ export default function Landing() {
   const [rings, setRings] = useState<Rings | null>(null);
   const [sideb, setSideb] = useState<SideB | null>(null);
   const [a, setA] = useState<any>(null);
-  const [active, setActive] = useState(0);
   const [here, setHere] = useState("");
-  const [playing, setPlaying] = useState(true);
-  const timer = useRef<number | null>(null);
 
   useEffect(() => {
     get<any>("/api/real/metrics")
@@ -112,14 +92,6 @@ export default function Landing() {
       })
       .catch(() => {});
   }, []);
-
-  useEffect(() => {
-    if (!playing) return;
-    timer.current = window.setTimeout(
-      () => setActive((a) => (a + 1) % SCREENS.length), DWELL_MS
-    );
-    return () => { if (timer.current) window.clearTimeout(timer.current); };
-  }, [active, playing]);
 
   const jump = (e: React.MouseEvent, id: string) => {
     e.preventDefault();
@@ -148,10 +120,6 @@ export default function Landing() {
   }, []);
 
   // HashRouter reads its query string from inside the hash, so ?embed=1 goes after the route.
-  const src = useMemo(
-    () => `${location.pathname}${SCREENS[active].path}?embed=1`,
-    [active]
-  );
 
   return (
     <div className="lp">
@@ -186,56 +154,11 @@ export default function Landing() {
             <h2 className="sec-h">Five steps, from what you can defend to what it costs.</h2>
             <p className="sec-sub">
               Every panel below is the running application against live data — not a
-              screen recording. Step through it, or let it run.
+              screen recording. Each step sits beside the screen it describes.
             </p>
           </div>
 
-          <div className="tour">
-            <div className="tour-steps" data-reveal="rise">
-              {SCREENS.map((sc, i) => (
-                <button
-                  key={sc.path}
-                  className={`tour-step ${i === active ? "on" : ""}`}
-                  onClick={() => { setActive(i); setPlaying(false); }}
-                >
-                  <span className="tour-n">{i + 1}</span>
-                  <span>
-                    <span className="tour-label">{sc.label}</span>
-                    <span className="tour-blurb">{sc.blurb}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-            <div>
-          <div className="lp-demo" data-reveal="tilt">
-            <div className="lp-demo-chrome">
-              <span className="lp-dot" /><span className="lp-dot" /><span className="lp-dot" />
-              <div className="lp-urlbar">
-                <span className="lp-lock">●</span>
-                aegis.run.app/{SCREENS[active].path.replace("#/", "")}
-              </div>
-              <button
-                className="lp-playbtn"
-                onClick={() => setPlaying((p) => !p)}
-                aria-label={playing ? "Pause tour" : "Play tour"}
-              >
-                {playing ? "❙❙" : "▶"}
-              </button>
-            </div>
-            {/* Genuinely the running application, not a recording. */}
-            <iframe
-              key={src}
-              className="lp-demo-frame"
-              src={src}
-              title="AEGIS console, running live"
-              loading="lazy"
-            />
-          </div>
-          <div className="lp-demo-caption">
-            <span className="lp-live">● live</span> — the running application, not a recording
-          </div>
-            </div>
-          </div>
+          <Tour />
         </div>
       </section>
 
