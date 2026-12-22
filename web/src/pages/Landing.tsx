@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { count, get, pct } from "../api";
-import ScrollHero from "../components/ScrollHero";
+import EntryHero from "../components/EntryHero";
 import ScrollFX from "../components/ScrollFX";
 import GateLab from "../components/GateLab";
 import GapWalk from "../components/GapWalk";
@@ -176,7 +176,7 @@ export default function Landing() {
         </div>
       </header>
 
-      <ScrollHero />
+      <EntryHero />
 
       {/* ---------------- live product frame ---------------- */}
       <section className="sec" id="tour">
