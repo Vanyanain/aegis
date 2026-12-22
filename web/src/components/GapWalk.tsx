@@ -7,6 +7,14 @@ import { useEffect, useRef, useState } from "react";
  * and the outgoing panel finishes leaving before the next one arrives. That sequencing is
  * what makes it read as one object changing rather than two things crossfading.
  *
+ * The slideshow clock is the portfolio2 reference's: a rAF loop driven by performance.now()
+ * deltas with a single `held` guard, rather than setInterval. The difference is not style.
+ * setInterval keeps firing in a hidden tab -- throttled, but firing -- so a reader who
+ * switches away comes back several walls along with no idea they were skipped. Holding the
+ * clock on document.hidden means they return to exactly the wall they left. The same guard
+ * absorbs hover, focus, reduced-motion and the band being off screen, so there is one place
+ * that decides whether time is passing.
+ *
  * Built without framer-motion. The reference needs AnimatePresence because React unmounts the
  * old element the instant state changes; holding it through its exit is the whole job of that
  * component. Here the same thing is two bits of state -- which slide, and whether we are
@@ -117,7 +125,10 @@ const SLIDES: Slide[] = [
 ];
 
 const EXIT_MS = 420;
-const HOLD_MS = 7000;
+const PERIOD_MS = 7000;
+/* Circumference of the r=15.5 ring in the 36x36 viewBox, so stroke-dashoffset maps
+ * straight onto fraction-of-period. */
+const RING_LEN = 97.4;
 
 function count(n: number) {
   return n.toLocaleString("en-IN");
@@ -126,12 +137,24 @@ function count(n: number) {
 export default function GapWalk({ q }: { q: Qual | null }) {
   const [idx, setIdx] = useState(0);
   const [leaving, setLeaving] = useState(false);
-  const [live, setLive] = useState(false);
   const [paused, setPaused] = useState(false);
 
   const pending = useRef<number | null>(null);
   const exitTimer = useRef<number | null>(null);
   const host = useRef<HTMLDivElement | null>(null);
+  const ring = useRef<SVGCircleElement | null>(null);
+  const secs = useRef<HTMLSpanElement | null>(null);
+
+  /* The loop reads these every frame. Refs, not state, so it never has to be rebuilt and
+   * the countdown never re-renders the slide. */
+  const idxRef = useRef(0);
+  const leavingRef = useRef(false);
+  const liveRef = useRef(false);
+  const pausedRef = useRef(false);
+  const hoverRef = useRef(false);
+  const goRef = useRef<(n: number) => void>(() => {});
+
+  const touchX = useRef(0);
 
   const gaps = q?.blocking_gaps ?? {};
   const assessable = q?.n_assessable ?? 6244;
@@ -166,8 +189,9 @@ export default function GapWalk({ q }: { q: Qual | null }) {
   /* Hold the outgoing panel through its exit, then swap. This is what AnimatePresence
    * mode="wait" does in the reference, and the reason the two panels never overlap. */
   const go = (next: number) => {
-    if (leaving) return;
+    if (leavingRef.current) return;
     pending.current = ((next % slides.length) + slides.length) % slides.length;
+    leavingRef.current = true;
     setLeaving(true);
 
     /* A backgrounded tab suspends the frame loop, so animationend may never fire and the
@@ -178,8 +202,10 @@ export default function GapWalk({ q }: { q: Qual | null }) {
 
   const land = () => {
     if (pending.current === null) return;
+    idxRef.current = pending.current;
     setIdx(pending.current);
     pending.current = null;
+    leavingRef.current = false;
     setLeaving(false);
     if (exitTimer.current) {
       window.clearTimeout(exitTimer.current);
@@ -187,24 +213,66 @@ export default function GapWalk({ q }: { q: Qual | null }) {
     }
   };
 
-  /* Only walk while the band is actually on screen, and never while the pointer is on it --
-   * the copy is long enough to read and advancing under someone mid-sentence is hostile. */
+  goRef.current = go;
+
+  /* Reduced motion holds the clock, which would otherwise leave the walk frozen on the
+   * first wall showing a dash, with no hint that six more exist. Starting it in the paused
+   * state instead means the control reads honestly -- pause glyph, aria-pressed -- and the
+   * reader can start it deliberately. The dots stay navigable either way. */
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      pausedRef.current = true;
+      setPaused(true);
+    }
+  }, []);
+
+  /* One place decides whether time is passing. document.hidden is the load-bearing term:
+   * without it a backgrounded tab still advances and the reader loses their place. */
   useEffect(() => {
     const el = host.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      ([e]) => setLive(e.isIntersecting && e.intersectionRatio > 0.35),
+      ([e]) => { liveRef.current = e.isIntersecting && e.intersectionRatio > 0.35; },
       { threshold: [0, 0.35, 1] },
     );
     io.observe(el);
-    return () => io.disconnect();
-  }, []);
 
-  useEffect(() => {
-    if (!live || paused) return;
-    const t = window.setInterval(() => go(idx + 1), HOLD_MS);
-    return () => window.clearInterval(t);
-  }, [live, paused, idx, leaving]);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let raf = 0;
+    let t0 = performance.now();
+
+    const loop = (now: number) => {
+      const held =
+        pausedRef.current ||
+        hoverRef.current ||
+        leavingRef.current ||
+        !liveRef.current ||
+        document.hidden ||
+        reduce.matches;
+
+      if (held) t0 = now;
+      const el2 = Math.min(now - t0, PERIOD_MS);
+
+      if (ring.current) {
+        ring.current.style.strokeDashoffset = String(RING_LEN * (1 - (held ? 0 : el2 / PERIOD_MS)));
+      }
+      if (secs.current) {
+        secs.current.textContent = held ? "—" : String(Math.max(1, Math.ceil((PERIOD_MS - el2) / 1000)));
+      }
+
+      if (!held && el2 >= PERIOD_MS) {
+        t0 = now;
+        goRef.current(idxRef.current + 1);
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, []);
 
   useEffect(
     () => () => {
@@ -218,8 +286,15 @@ export default function GapWalk({ q }: { q: Qual | null }) {
       className="gw"
       ref={host}
       style={{ background: cur.grad }}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onMouseEnter={() => { hoverRef.current = true; }}
+      onMouseLeave={() => { hoverRef.current = false; }}
+      onFocusCapture={() => { hoverRef.current = true; }}
+      onBlurCapture={() => { hoverRef.current = false; }}
+      onTouchStart={(e) => { touchX.current = e.changedTouches[0].screenX; }}
+      onTouchEnd={(e) => {
+        const d = touchX.current - e.changedTouches[0].screenX;
+        if (Math.abs(d) > 40) go(idx + (d > 0 ? 1 : -1));
+      }}
     >
       <div className="gw-inner">
         <div
@@ -266,10 +341,22 @@ export default function GapWalk({ q }: { q: Qual | null }) {
             />
           ))}
         </div>
-        <button className="gw-next" onClick={() => go(idx + 1)} aria-label="Next blocking gap">
-          <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+        <button
+          className={"gw-ring-btn " + (paused ? "is-paused" : "")}
+          onClick={() => {
+            pausedRef.current = !pausedRef.current;
+            setPaused(pausedRef.current);
+          }}
+          aria-pressed={paused}
+          aria-label={paused ? "Resume the slideshow" : "Pause the slideshow"}
+          title={paused ? "Resume" : "Pause"}
+        >
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle className="gw-ring-bg" cx="18" cy="18" r="15.5" />
+            <circle className="gw-ring" ref={ring} cx="18" cy="18" r="15.5" />
           </svg>
+          <span className="gw-secs" ref={secs} aria-hidden>—</span>
+          <span className="gw-pausebar" aria-hidden />
         </button>
       </div>
     </div>
