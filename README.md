@@ -109,24 +109,152 @@ driver is legacy loan fraud, not deepfakes, and a citation to a statute repealed
 
 ## Architecture
 
+```mermaid
+flowchart TB
+    subgraph console["Console · React + TypeScript · Vite"]
+        direction LR
+        P1["Overview"]
+        P2["Disputes · Case"]
+        P3["Cost Lab"]
+        P4["Metrics · Rulebook"]
+        P5["Real Data"]
+        P6["Assistant · RAG"]
+    end
+
+    console -->|"REST / JSON"| api["FastAPI<br/>aegis/api/main.py"]
+    api --> store["In-process store<br/>ledger · cases · evidence features<br/>every case scored once at startup"]
+
+    subgraph sideA["Side A · can this dispute be defended?"]
+        direction TB
+        A1["rules/ce3/v2026_04.py<br/>versioned rulebook · effective dates"]
+        A2["LightGBM win-probability<br/>+ isotonic calibration"]
+    end
+
+    subgraph sideB["Side B · is the submitted evidence real?"]
+        direction TB
+        B1["sideb/forensics.py<br/>OCR · arithmetic · EXIF<br/>ELA · noise · typography"]
+        B2["sideb/rules.py<br/>deterministic flags · evidence/2026.08"]
+        B3["LightGBM + isotonic"]
+    end
+
+    store --> sideA
+    store --> sideB
+    store --> rings["rings/linkage.py<br/>abuse-ring graph<br/>shared device · address"]
+
+    sideA --> fusion["M3 · genuine-intent fusion<br/>fusion/intent.py"]
+    sideB --> fusion
+    rings --> fusion
+
+    fusion --> cost["M4 · Cost Lab<br/>costlab/optimizer.py<br/>threshold chosen in rupees"]
+    fusion --> packet["M5 · Packet builder<br/>packet/builder.py"]
+
+    packet --> elog["Evidence log<br/>evidence_log/chain.py<br/>§63 BSA hash chain"]
+    packet --> human(["Human review<br/>NEVER auto-submitted"])
+
+    elog --> fs[("Firestore on Cloud Run<br/>in-memory fallback locally")]
+    api --> ext["Integrations · read-only<br/>Stripe · Supabase"]
 ```
-                 ┌──────────────── AEGIS Console (React + TS) ───────────────┐
-                 │ Overview · Disputes · Case · Cost Lab · Metrics · Rulebook │
-                 └──────┬──────────────────────────────────────┬─────────────┘
-                        │ REST/JSON (FastAPI)                  │
-             ┌──────────▼──────────┐             ┌─────────────▼─────────────┐
-             │ SIDE A              │             │ SIDE B                    │
-             │ CE 3.0 rulebook     │             │ arithmetic · provenance   │
-             │ + LightGBM win-prob │             │ ELA · typography · noise  │
-             │ + isotonic + SHAP   │             │ + ledger cross-check      │
-             │                     │             │ LightGBM + rule layer     │
-             └──────────┬──────────┘             └─────────────┬─────────────┘
-                        │                                       │
-                 ┌──────▼────────── M3 fusion (intent) ─────────▼──────┐
-                 │ recommended action + ₹ outcome + §63 BSA evidence log│
-                 └──────────────────────┬──────────────────────────────┘
-                                        ▼
-                              M4 Cost Lab · M5 Packet
+
+Both sides pair a **versioned rulebook** with a model. Rules give certainty and
+explainability; models give graded suspicion. `rules/` carries effective dates, so a network
+rule change is a one-file edit and nothing retrains — and a dispute is always judged under
+the rulebook in force when it was raised.
+
+### The CE 3.0 gate
+
+The load-bearing path. Counts on the terminal states are the measured result of running this
+gate, unmodified, over the real reported chargebacks in IEEE-CIS.
+
+```mermaid
+flowchart TD
+    start(["Dispute raised"]) --> g1{"Reason code 10.4?"}
+    g1 -->|no| x1["INELIGIBLE_REASON_CODE<br/>needs a different defence entirely"]
+
+    g1 -->|yes| g2{"Disputed order has a product<br/>description and is tagged<br/>merchandise or services?"}
+    g2 -->|no| x2["MISSING_PRODUCT_DESCRIPTION<br/>MISSING_MERCHANDISE_OR_SERVICES"]
+
+    g2 -->|yes| g3{"Two or more eligible priors?<br/>same credential · settled · never disputed<br/>no TC40 · not a validation charge<br/>aged 120–364 days"}
+    g3 -->|"none on this credential"| x3["NO_PRIOR_HISTORY<br/>933 disputes"]
+    g3 -->|"fewer than two in window"| x4["INSUFFICIENT_ELIGIBLE_PRIORS<br/>5,165 disputes"]
+
+    g3 -->|yes| g4["Match data elements across<br/>disputed order + both priors<br/>best pair wins"]
+    g4 --> tier{"Two MAIN<br/>or one MAIN + one SECONDARY?"}
+
+    tier -->|"nothing matched"| x5["NO_ELEMENTS_CAPTURED<br/>7 disputes"]
+    tier -->|"matched, but not enough"| x6["ELEMENTS_INSUFFICIENT<br/>84 disputes"]
+    tier -->|"SECONDARY only · no anchor"| x7["NO_MAIN_ANCHOR · 49 disputes<br/>a naive any-two-of-four rule<br/>passes every one of these"]
+    tier -->|"one MAIN, nothing to pair"| x8["MAIN_WITHOUT_PARTNER<br/>3 disputes"]
+    tier -->|yes| ok(["QUALIFIED · 3 disputes"])
+```
+
+### Side B · evidence forensics
+
+A `critical` flag condemns alone, because it comes from the ledger cross-check — arithmetic
+on two numbers we hold. An OCR-derived flag cannot condemn by itself: Tesseract errors would
+otherwise accuse real customers of forgery.
+
+```mermaid
+flowchart LR
+    img["Submitted image"] --> ocr["Tesseract OCR"]
+    img --> prov["EXIF provenance<br/>modelled per delivery channel"]
+    img --> comp["JPEG tables + ELA"]
+    img --> noise["Noise residual"]
+
+    ocr --> arith["Arithmetic<br/>totals · tax split · line items"]
+    ocr --> typo["Typography<br/>baseline · spacing"]
+
+    ledger[("Transaction ledger")] --> xc["Ledger cross-check<br/>amount · date · merchant<br/>catches a RECYCLED genuine receipt"]
+
+    arith --> feat["Feature vector"]
+    typo --> feat
+    prov --> feat
+    comp --> feat
+    noise --> feat
+    xc --> feat
+
+    feat --> model["LightGBM + isotonic"]
+    feat --> flags["Deterministic flags"]
+
+    model --> v{"Verdict"}
+    flags --> v
+
+    v -->|"critical flag · ledger mismatch"| tam["TAMPERED"]
+    v -->|"OCR-derived flag AND model ≥ 0.25"| tam
+    v -->|"OCR-derived flag alone"| rev["REVIEW<br/>not an accusation"]
+    v -->|"no flag, model below threshold"| auth["AUTHENTIC"]
+```
+
+### Offline pipeline
+
+Nothing trains in the container. Models ship as fitted artifacts; these scripts produce them.
+
+```mermaid
+flowchart LR
+    subgraph src["Public datasets"]
+        d1[("IEEE-CIS Fraud Detection<br/>Vesta · 590,540 transactions")]
+        d2[("CORD + SROIE<br/>real receipt photographs")]
+    end
+
+    d1 --> s1["prep_real_ledger.py"]
+    s1 --> led[("real_ledger.parquet")]
+
+    led --> s2["qualify_real.py"]
+    s2 --> r1["docs/real_qualification.json"]
+
+    led --> s3["train_real_sidea.py<br/>temporal split · grouped by customer"]
+    s3 --> m1["models/real_chargeback_risk.joblib"]
+
+    led --> s4["find_rings.py"]
+    s4 --> r2["docs/rings.json"]
+
+    d2 --> s5["make_real_evidence.py<br/>tamper families applied to real photos"]
+    s5 --> s6["train_real_sideb.py"]
+    s6 --> m2["models/real_sideb_forensics.joblib"]
+
+    r1 --> api["API · /api/real/metrics"]
+    r2 --> api
+    m1 --> api
+    m2 --> api
 ```
 
 Both sides pair a **versioned rulebook** with a model. Rules give certainty and
