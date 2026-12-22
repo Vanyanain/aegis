@@ -5,6 +5,7 @@ import ScrollHero from "../components/ScrollHero";
 import ScrollFX from "../components/ScrollFX";
 import GateLab from "../components/GateLab";
 import Pipeline from "../components/Pipeline";
+import DisputeLine from "../components/DisputeLine";
 import Tally from "../components/Tally";
 
 /* The marketing page, built on Mercury's section rhythm: a tall hero with a moving product
@@ -26,6 +27,7 @@ type Qual = {
   funnel: { cleared_prior_gate: number; qualified: number; blocked_no_main_anchor: number };
   naive_false_positives: number;
   naive_false_positive_inr: number;
+  blocking_gaps: Record<string, number>;
 };
 type Rings = { lift: number; n_rings: number };
 type SideB = { held_out: { recall: number; precision: number; fpr: number } };
@@ -245,6 +247,23 @@ export default function Landing() {
             </p>
           </div>
           <Pipeline q={q} rings={rings} sideb={sideb} />
+        </div>
+      </section>
+
+      {/* ---------------- the gate, running ---------------- */}
+      <section className="sec-tint" id="line">
+        <div className="lp-wrap">
+          <div className="sec-head" data-reveal="rise">
+            <div className="eyebrow">Watch it run</div>
+            <h2 className="sec-h">Six thousand disputes go in. Three come out.</h2>
+            <p className="sec-sub">
+              Every card is one of the real reasons the gate gave, carrying the number of
+              disputes it actually gave it to. The verdict flips at the moment the card
+              crosses — which is the moment, months earlier, that the outcome was already
+              decided.
+            </p>
+          </div>
+          <DisputeLine q={q} />
         </div>
       </section>
 
