@@ -4,6 +4,7 @@ import { count, get, pct } from "../api";
 import ScrollHero from "../components/ScrollHero";
 import ScrollFX from "../components/ScrollFX";
 import GateLab from "../components/GateLab";
+import GapWalk from "../components/GapWalk";
 import Pipeline from "../components/Pipeline";
 import DisputeLine from "../components/DisputeLine";
 import Tally from "../components/Tally";
@@ -58,6 +59,7 @@ const DWELL_MS = 6500;
  * Keeping the href (middle-click, copy link, and the status bar all still work) and
  * handling the click ourselves gives the link the behaviour it advertises. */
 const NAV = [
+  { id: "walk", label: "Where they stop" },
   { id: "gate", label: "Try the rule" },
   { id: "problem", label: "The problem" },
   { id: "evidence", label: "Evidence" },
@@ -265,6 +267,22 @@ export default function Landing() {
           </div>
           <DisputeLine q={q} />
         </div>
+      </section>
+
+      {/* ---------------- each wall, one at a time ---------------- */}
+      <section className="sec-flush" id="walk">
+        <div className="lp-wrap">
+          <div className="sec-head" data-reveal="rise">
+            <div className="eyebrow">Where they stop</div>
+            <h2 className="sec-h">Six walls, in the order they cost you.</h2>
+            <p className="sec-sub">
+              The conveyor shows the volume. This is what it broke against — every count is
+              the real census, and each wall carries the one capture change that moves it.
+              Two of them no field can fix, and those are the two largest.
+            </p>
+          </div>
+        </div>
+        <GapWalk q={q} />
       </section>
 
       {/* ---------------- the rule, made playable ---------------- */}

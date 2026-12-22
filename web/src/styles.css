@@ -1126,6 +1126,9 @@ html.fx-ready [data-reveal] { opacity: 0; }
   transition: background .15s, border-color .15s, color .15s, transform .12s;
 }
 .gl-chip:hover { border-color: #55394a; transform: translateX(2px); }
+/* whileTap, borrowed from the references: a control that gives nothing back on press feels
+ * broken when the verdict behind it takes a network round trip to change. */
+.gl-chip:active { transform: translateX(2px) scale(0.985); }
 .gl-chip.on { background: #33202c; border-color: #7a4660; color: var(--gl-ink); }
 
 .gl-box {
@@ -1533,3 +1536,188 @@ html.fx-ready [data-reveal] { opacity: 0; }
   .pl-stack .pl-node { margin-bottom: 10px; }
   .pl-stack .pl-link { display: none; }
 }
+
+/* ---- GapWalk ------------------------------------------------------------------------
+ * The flower-slider pattern: the band itself carries the current item's colour, so
+ * advancing repaints the whole surface rather than just swapping a card. The 0.6s on
+ * background is what makes that read as one object changing.
+ */
+.gw {
+  position: relative;
+  padding: 72px 0 0;
+  color: #fff;
+  overflow: hidden;
+  transition: background 0.6s ease;
+}
+.gw-inner {
+  max-width: var(--wrap, 1180px);
+  margin: 0 auto;
+  padding: 0 28px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 48px;
+  align-items: center;
+  min-height: 420px;
+}
+
+.gw-code {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.62);
+  margin-bottom: 14px;
+}
+.gw-title {
+  font-family: var(--serif, Georgia, serif);
+  font-size: 2.5rem;
+  line-height: 1.12;
+  font-weight: 600;
+  margin: 0 0 16px;
+  letter-spacing: -0.01em;
+}
+.gw-what {
+  font-size: 1.02rem;
+  line-height: 1.72;
+  color: rgba(255, 255, 255, 0.86);
+  margin: 0 0 24px;
+  max-width: 52ch;
+}
+.gw-fix {
+  border-left: 2px solid rgba(255, 255, 255, 0.42);
+  padding: 2px 0 2px 16px;
+  max-width: 52ch;
+}
+.gw-fix-none { border-left-color: rgba(255, 255, 255, 0.18); }
+.gw-fix-k {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.58);
+  margin-bottom: 6px;
+}
+.gw-fix-v {
+  display: block;
+  font-size: 0.95rem;
+  line-height: 1.66;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* The capsule is the reference's signature shape -- a tall pill the content sits inside,
+ * so the number arrives as an object rather than as text. */
+.gw-right { display: flex; justify-content: center; }
+.gw-capsule {
+  width: 300px;
+  padding: 54px 34px;
+  border-radius: 160px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(3px);
+  text-align: center;
+}
+.gw-n {
+  font-family: var(--mono);
+  font-size: 3.1rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.gw-n-l {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.66);
+  margin-top: 10px;
+}
+.gw-bar {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  margin: 22px 0 10px;
+  overflow: hidden;
+}
+.gw-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.78);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gw-share {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.56);
+}
+
+/* Enter and exit never overlap: the component holds the outgoing panel until its exit
+ * animation ends, which is what AnimatePresence mode="wait" does in the reference. */
+@keyframes gwIn  { from { opacity: 0; transform: translateY(58px); } to { opacity: 1; transform: none; } }
+@keyframes gwOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-46px); } }
+@keyframes gwCapIn  { from { opacity: 0; transform: translateY(80px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes gwCapOut { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-64px) scale(0.985); } }
+
+ * Resting state is VISIBLE, and the animations only play over it. This matters more than
+ * it looks: the document timeline is suspended whenever the page is backgrounded, so an
+ * animation can sit at 0% indefinitely. With fill-mode `both` that left the panel stranded
+ * at opacity 0 -- measured, not hypothesised: timeline advanced 0ms across a real 600ms
+ * wait while the entrance was mid-flight. Declaring the resting state in the base rule and
+ * filling `forwards` means a suspended animation degrades to "content is simply there",
+ * which is the only safe way for this to fail. The capsule trails the copy by running
+ * slightly longer rather than by a delay, since a delay under `forwards` would flash the
+ * final state before the keyframes take hold.
+ */
+.gw-left, .gw-capsule { opacity: 1; transform: none; }
+.gw-in      { animation: gwIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.gw-out     { animation: gwOut 0.42s cubic-bezier(0.4, 0, 1, 1) forwards; }
+.gw-cap-in  { animation: gwCapIn 0.64s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.gw-cap-out { animation: gwCapOut 0.42s cubic-bezier(0.4, 0, 1, 1) forwards; }
+
+.gw-foot {
+  max-width: var(--wrap, 1180px);
+  margin: 0 auto;
+  padding: 26px 28px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.gw-dots { display: flex; gap: 9px; }
+.gw-dot {
+  width: 26px; height: 3px;
+  border: 0; padding: 0;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.26);
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.18s ease;
+}
+.gw-dot:hover { background: rgba(255, 255, 255, 0.5); transform: scaleY(1.9); }
+.gw-dot.on { background: rgba(255, 255, 255, 0.92); }
+
+/* whileHover / whileTap, which is the one motion idiom worth copying wholesale from the
+ * references: every control should acknowledge the pointer before it does anything. */
+.gw-next {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  cursor: pointer;
+  display: grid; place-items: center;
+  transition: transform 0.18s ease, background 0.25s ease, border-color 0.25s ease;
+}
+.gw-next svg { width: 19px; height: 19px; }
+.gw-next:hover { transform: translateY(3px) scale(1.06); background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.55); }
+.gw-next:active { transform: translateY(1px) scale(0.95); }
+
+@media (max-width: 900px) {
+  .gw-inner { grid-template-columns: 1fr; gap: 34px; min-height: 0; padding-top: 8px; }
+  .gw-title { font-size: 1.9rem; }
+  .gw-capsule { width: 100%; max-width: 320px; border-radius: 28px; padding: 32px 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gw-in, .gw-out, .gw-cap-in, .gw-cap-out { animation: none; opacity: 1; transform: none; }
+  .gw, .gw-bar span { transition: none; }
+}
+
+.sec-flush { padding: 86px 0 0; }
+.sec-flush .sec-head { margin-bottom: 34px; }
+#walk { scroll-margin-top: 62px; }

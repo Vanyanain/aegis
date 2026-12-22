@@ -1,0 +1,277 @@
+import { useEffect, useRef, useState } from "react";
+
+/* GapWalk -- the six walls a dispute actually hits, one at a time.
+ *
+ * The pattern is lifted from the flower-slider reference: a keyed carousel where advancing
+ * swaps everything at once -- the band's own background, the copy, and the shaped capsule --
+ * and the outgoing panel finishes leaving before the next one arrives. That sequencing is
+ * what makes it read as one object changing rather than two things crossfading.
+ *
+ * Built without framer-motion. The reference needs AnimatePresence because React unmounts the
+ * old element the instant state changes; holding it through its exit is the whole job of that
+ * component. Here the same thing is two bits of state -- which slide, and whether we are
+ * entering or leaving -- so pulling in a second animation library next to GSAP would buy
+ * nothing but bundle.
+ *
+ * Every figure is the measured census from the real IEEE-CIS chargebacks. The slides are
+ * ordered by how many disputes died there, which is also the order a merchant should fix
+ * them in, and the walk ends on the three that survived.
+ */
+
+type Qual = {
+  n_assessable: number;
+  blocking_gaps: Record<string, number>;
+  naive_false_positive_inr: number;
+};
+
+type Slide = {
+  key: string;
+  code: string;
+  title: string;
+  what: string;
+  fix: string;
+  fixable: boolean;
+  grad: string;
+};
+
+/* Ordered by volume -- which is also the order worth fixing them in. */
+const SLIDES: Slide[] = [
+  {
+    key: "INSUFFICIENT_ELIGIBLE_PRIORS",
+    code: "INSUFFICIENT_ELIGIBLE_PRIORS",
+    title: "The window, not the fields",
+    what:
+      "This customer has history on the credential, but not two transactions sitting inside " +
+      "the 120–364 day window, settled, never disputed and never reported as fraud.",
+    fix:
+      "No capture change reaches this one. It is the shape of the customer relationship, not " +
+      "a missing column — which is why it is the largest bar and the least actionable.",
+    fixable: false,
+    grad: "linear-gradient(140deg, #2b1d2a 0%, #4a2b3f 100%)",
+  },
+  {
+    key: "NO_PRIOR_HISTORY",
+    code: "NO_PRIOR_HISTORY",
+    title: "Nothing came before",
+    what:
+      "No other transaction exists on this payment credential at all. CE 3.0 is a repeat-" +
+      "customer defence and these are first purchases.",
+    fix:
+      "Unavailable by design. Route these to standard representment and spend the effort " +
+      "upstream instead — 3DS, delivery proof, address verification.",
+    fixable: false,
+    grad: "linear-gradient(140deg, #1f2033 0%, #353a5c 100%)",
+  },
+  {
+    key: "ELEMENTS_INSUFFICIENT",
+    code: "ELEMENTS_INSUFFICIENT",
+    title: "Matched, but not enough",
+    what:
+      "Two eligible priors cleared the window. Data elements did match across all three " +
+      "transactions — just not a combination the tier rule accepts.",
+    fix:
+      "Capture more elements per order. Each additional field widens the set of pairs that " +
+      "can satisfy the rule, and the cost is one database column.",
+    fixable: true,
+    grad: "linear-gradient(140deg, #22282b 0%, #3b474c 100%)",
+  },
+  {
+    key: "NO_MAIN_ANCHOR",
+    code: "NO_MAIN_ANCHOR",
+    title: "The expensive misreading",
+    what:
+      "Two Secondary elements matched and no Main element did. Visa does not accept this. " +
+      "A naive “any two of four” reading passes every one of these cases.",
+    fix:
+      "Device fingerprinting. It is a Main element, so it anchors a qualifying pair on its " +
+      "own — the single highest-leverage field in the whole rulebook.",
+    fixable: true,
+    grad: "linear-gradient(140deg, #3d1220 0%, #7a1f35 100%)",
+  },
+  {
+    key: "NO_ELEMENTS_CAPTURED",
+    code: "NO_ELEMENTS_CAPTURED",
+    title: "Eligible, and empty",
+    what:
+      "Two priors sat in the window and nothing matched across them, because the fields the " +
+      "rule compares were never stored in the first place.",
+    fix:
+      "Anything at all. These disputes cleared the hard gate — the window — and then failed " +
+      "on the easy one.",
+    fixable: true,
+    grad: "linear-gradient(140deg, #2d2318 0%, #4e3a22 100%)",
+  },
+  {
+    key: "MAIN_WITHOUT_PARTNER",
+    code: "MAIN_WITHOUT_PARTNER",
+    title: "One short",
+    what:
+      "A Main element matched and had nothing to pair with. One more element of either tier " +
+      "would have carried these over the line.",
+    fix:
+      "Customer email, normalised — lowercased with plus-tags stripped so it matches across " +
+      "orders. The cheapest Secondary element there is.",
+    fixable: true,
+    grad: "linear-gradient(140deg, #2a2416 0%, #4a4327 100%)",
+  },
+];
+
+const EXIT_MS = 420;
+const HOLD_MS = 7000;
+
+function count(n: number) {
+  return n.toLocaleString("en-IN");
+}
+
+export default function GapWalk({ q }: { q: Qual | null }) {
+  const [idx, setIdx] = useState(0);
+  const [leaving, setLeaving] = useState(false);
+  const [live, setLive] = useState(false);
+  const [paused, setPaused] = useState(false);
+
+  const pending = useRef<number | null>(null);
+  const exitTimer = useRef<number | null>(null);
+  const host = useRef<HTMLDivElement | null>(null);
+
+  const gaps = q?.blocking_gaps ?? {};
+  const assessable = q?.n_assessable ?? 6244;
+  const qualified = 3;
+
+  /* The payoff slide. Built here rather than in SLIDES because its copy depends on the
+   * false-positive figure, which arrives with the API. */
+  const slides: (Slide & { n: number })[] = [
+    ...SLIDES.map((s) => ({ ...s, n: gaps[s.key] ?? 0 })),
+    {
+      key: "QUALIFIED",
+      code: "QUALIFIED",
+      title: "What survived",
+      what:
+        "Three disputes out of " +
+        count(assessable) +
+        " carry the evidence Visa actually accepts. Everything above is the gap between " +
+        "what merchants are told they can defend and what they can.",
+      fix:
+        "The naive rule would have fought " +
+        (q ? "₹" + (q.naive_false_positive_inr / 100000).toFixed(2) + " L" : "₹5.47 L") +
+        " worth of cases it was always going to lose.",
+      fixable: true,
+      grad: "linear-gradient(140deg, #102418 0%, #1e4a30 100%)",
+      n: qualified,
+    },
+  ];
+
+  const cur = slides[idx];
+  const share = assessable > 0 ? (cur.n / assessable) * 100 : 0;
+
+  /* Hold the outgoing panel through its exit, then swap. This is what AnimatePresence
+   * mode="wait" does in the reference, and the reason the two panels never overlap. */
+  const go = (next: number) => {
+    if (leaving) return;
+    pending.current = ((next % slides.length) + slides.length) % slides.length;
+    setLeaving(true);
+
+    /* A backgrounded tab suspends the frame loop, so animationend may never fire and the
+     * panel would be stranded mid-exit, invisible. The timer lands the swap regardless. */
+    if (exitTimer.current) window.clearTimeout(exitTimer.current);
+    exitTimer.current = window.setTimeout(land, EXIT_MS + 120);
+  };
+
+  const land = () => {
+    if (pending.current === null) return;
+    setIdx(pending.current);
+    pending.current = null;
+    setLeaving(false);
+    if (exitTimer.current) {
+      window.clearTimeout(exitTimer.current);
+      exitTimer.current = null;
+    }
+  };
+
+  /* Only walk while the band is actually on screen, and never while the pointer is on it --
+   * the copy is long enough to read and advancing under someone mid-sentence is hostile. */
+  useEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => setLive(e.isIntersecting && e.intersectionRatio > 0.35),
+      { threshold: [0, 0.35, 1] },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!live || paused) return;
+    const t = window.setInterval(() => go(idx + 1), HOLD_MS);
+    return () => window.clearInterval(t);
+  }, [live, paused, idx, leaving]);
+
+  useEffect(
+    () => () => {
+      if (exitTimer.current) window.clearTimeout(exitTimer.current);
+    },
+    [],
+  );
+
+  return (
+    <div
+      className="gw"
+      ref={host}
+      style={{ background: cur.grad }}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div className="gw-inner">
+        <div
+          className={"gw-left " + (leaving ? "gw-out" : "gw-in")}
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget && leaving) land();
+          }}
+        >
+          <div className="gw-code">{cur.code}</div>
+          <h3 className="gw-title">{cur.title}</h3>
+          <p className="gw-what">{cur.what}</p>
+          <div className={"gw-fix " + (cur.fixable ? "" : "gw-fix-none")}>
+            <span className="gw-fix-k">
+              {cur.key === "QUALIFIED" ? "And the cost of the alternative" : cur.fixable ? "What fixes it" : "What fixes it"}
+            </span>
+            <span className="gw-fix-v">{cur.fix}</span>
+          </div>
+        </div>
+
+        <div className="gw-right">
+          <div className={"gw-capsule " + (leaving ? "gw-cap-out" : "gw-cap-in")}>
+            <div className="gw-n">{count(cur.n)}</div>
+            <div className="gw-n-l">
+              {cur.key === "QUALIFIED" ? "disputes qualify" : "disputes stopped here"}
+            </div>
+            <div className="gw-bar" aria-hidden>
+              <span style={{ width: Math.max(1.2, share) + "%" }} />
+            </div>
+            <div className="gw-share">{share.toFixed(share < 1 ? 2 : 1)}% of {count(assessable)}</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="gw-foot">
+        <div className="gw-dots" role="tablist" aria-label="Blocking gaps">
+          {slides.map((s, i) => (
+            <button
+              key={s.key}
+              role="tab"
+              aria-selected={i === idx}
+              aria-label={s.code}
+              className={"gw-dot " + (i === idx ? "on" : "")}
+              onClick={() => go(i)}
+            />
+          ))}
+        </div>
+        <button className="gw-next" onClick={() => go(idx + 1)} aria-label="Next blocking gap">
+          <svg viewBox="0 0 24 24" fill="none" strokeWidth="2" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}
