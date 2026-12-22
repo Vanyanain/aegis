@@ -1794,3 +1794,49 @@ html.fx-ready [data-reveal] { opacity: 0; }
   transform: scale(1.12);
 }
 @media (prefers-reduced-motion: reduce) { .bloom-frame { display: none; } }
+
+/* ---- Evidence card: the CE 3.0 elements typed onto a card face ---- */
+/* Copy left, card right. Centred under a full-width heading, the card read as a lump
+   dropped into the middle of the section with dead air either side of it. */
+.ev-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: center;
+  margin-bottom: clamp(32px, 5vh, 64px);
+}
+.ev-split .sec-head {
+  margin: 0;
+  max-width: 100%;
+  text-align: left;
+}
+.evcard {
+  margin: 0;
+  max-width: 100%;
+}
+.evcard-stage {
+  width: 100%;
+  height: clamp(300px, 42vh, 460px);
+}
+.evcard-stage canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+.evcard-cap {
+  margin: 10px auto 0;
+  max-width: 560px;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(40, 26, 34, 0.52);
+}
+/* Below this the card is too small for the typed face to be legible, and a 166 KB model
+   plus a 250 KB decoder is a poor trade for an illustration nobody can read. */
+@media (max-width: 980px) {
+  .ev-split { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .evcard { display: none; }
+  .ev-split { margin-bottom: 0; }
+}

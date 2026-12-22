@@ -6,6 +6,7 @@ import ScrollFX from "../components/ScrollFX";
 import GateLab from "../components/GateLab";
 import GapWalk from "../components/GapWalk";
 import RayField from "../components/RayField";
+import EvidenceCard from "../components/EvidenceCard";
 import BloomBackdrop from "../components/BloomBackdrop";
 import Pipeline from "../components/Pipeline";
 import DisputeLine from "../components/DisputeLine";
@@ -386,7 +387,8 @@ export default function Landing() {
       {/* ---------------- the two sides ---------------- */}
       <section className="sec" id="evidence" data-parallax="0.06">
         <div className="lp-wrap">
-          <div className="sec-head" data-reveal="rise">
+          <div className="ev-split">
+            <div className="sec-head" data-reveal="rise">
             <div className="eyebrow">How it works</div>
             <h2 className="sec-h">Both directions of the evidence war.</h2>
             <p className="sec-sub">
@@ -394,6 +396,8 @@ export default function Landing() {
               Document-forensics vendors serve internal expense fraud and never see a
               customer dispute. Owning both sides is what makes the detection possible.
             </p>
+          </div>
+          <EvidenceCard />
           </div>
           <div className="lp-two">
             <article className="lp-side" data-reveal="swing">
