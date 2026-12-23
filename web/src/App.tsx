@@ -53,7 +53,9 @@ function Console({ embedded }: { embedded: boolean }) {
           <br />
           DEFENCE-ONLY · no auto-submit
           <br />
-          IEEE-CIS · CORD · SROIE
+          Case pages: generated ledger
+          <br />
+          Real data: IEEE-CIS · CORD · SROIE
         </div>
       </aside>}
       <main className="main">

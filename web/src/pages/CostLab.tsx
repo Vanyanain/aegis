@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { inr, inrCompact, pct, post } from "../api";
 
@@ -57,6 +58,11 @@ export default function CostLab() {
           The decision threshold is chosen in rupees, not in accuracy. Enter your real economics;
           every policy below is scored on the same held-out disputes, from customers unseen during
           training.
+        </p>
+        <p className="note">
+          Cases here are the <strong>generated demo ledger</strong>, not IEEE-CIS — the real
+          data carries no device or IP history to qualify against. Measured real-data results
+          are on <Link to="/console/real">Real data</Link>.
         </p>
       </div>
 

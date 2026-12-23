@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { get, inrCompact, pct } from "../api";
 
@@ -31,7 +32,17 @@ export default function Overview() {
   useEffect(() => { get<Ov>("/api/overview").then(setD).catch((e) => setErr(String(e))); }, []);
 
   if (err) return <div className="loading red">{err}</div>;
-  if (!d) return <div className="loading">loading portfolio…</div>;
+    // Cold start loads the ledger and the model artifacts and takes ~45s; a bare spinner
+  // for that long reads as broken.
+  if (!d)
+    return (
+      <div className="loading">
+        loading portfolio…
+        <div style={{ fontSize: 12, opacity: 0.6, marginTop: 8 }}>
+          First load after an idle period wakes the container and can take up to a minute.
+        </div>
+      </div>
+    );
 
   const { portfolio: p, ce3, vamp } = d;
   const vampOver = vamp.ratio_bps > vamp.threshold_bps;
@@ -48,6 +59,14 @@ export default function Overview() {
         <p>
           What this merchant can actually defend today, what it would cost to be wrong, and which
           single data field would change the answer.
+        </p>
+        {/* Without this the page reads as a result on IEEE-CIS, which it is not: 44% qualifying
+            against the 0.05% the real gate returns is the difference between a demo and a finding. */}
+        <p className="note">
+          These figures are the <strong>generated demo ledger</strong> — CE 3.0 needs device, IP
+          and account history linked across a customer's orders, which no public dataset carries.
+          The measured result on real data is on <Link to="/console/real">Real data</Link>:
+          3 of 6,244 assessable disputes qualify, not 44%.
         </p>
       </div>
 

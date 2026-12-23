@@ -52,31 +52,72 @@ fights both directions of the evidence war** — and the two halves are not inde
 
 ## Headline results
 
-Full detail, generated from the model artifacts: **[docs/METRICS.md](docs/METRICS.md)**.
+Everything below is measured on **real public data**. Two datasets:
 
-**Side B — evidence forensics** (583 held-out items, unseen customers):
+| | Source | Size |
+|---|---|---|
+| Transactions | IEEE-CIS Fraud Detection (Vesta Corporation) | 590,540 real card-not-present transactions, 394 columns, 182-day span |
+| Receipts | CORD (Naver Clova) + SROIE (ICDAR 2019) | 1,973 real receipt photographs; manipulations applied programmatically to real annotated regions, the DocTamper (CVPR 2023) methodology |
+
+**The rulebook finding.** The CE 3.0 gate, unmodified, over the real reported chargebacks:
+
+| | |
+|---|---|
+| Real transactions | 590,540 |
+| Reported chargebacks | 20,663 |
+| Raised late enough to assess | 6,244 |
+| Clear the prior-history gate | 146 |
+| **Actually qualify** | **3** (0.05%) |
+
+49 of those disputes match two Secondary elements with **no Main anchor**. Visa rejects
+every one; a naive "any two of four" reading calls them all winnable. That misreading is
+worth **₹5.47 L** on this dataset.
+
+The largest blocker is not a missing field at all: 5,165 disputes simply have no two
+settled, undisputed priors inside the 120–364 day window. No capture change fixes that.
+
+**Side A — forward-in-time chargeback prediction** (temporal split: train to day 120, 30-day
+gap, test to day 182; n = 94,636, base rate 3.47%):
+
+| | |
+|---|---|
+| PR-AUC | **0.475** (13.7× over base) |
+| ROC-AUC | 0.883 |
+| Brier | 0.023 |
+| Best F1 | 0.499 — precision 55.9%, recall 45.1% |
+
+A random split on the same data reports 0.703 PR-AUC. The temporal number is the honest one
+and it is the one quoted.
+
+**Side B — evidence forensics** (held-out, n = 487 real receipt photographs):
 
 | | AEGIS | Human baseline¹ |
 |---|---|---|
-| Recall | **97.3%** | 77.0% |
-| False-positive rate | **3.4%** | 12.0% |
-| Accuracy | **96.9%** | 79.7% |
+| Precision | **84.4%** | — |
+| Recall | **49.4%** | 77.0% |
+| False-positive rate | **8.2%** | 12.0% |
+| Accuracy | 71.7% | 79.7% |
 
 ¹ 30-annotator study, GPT4o-Receipt (arXiv 2603.11442).
 
-Leave-one-family-out — trained on three fake families, tested on an unseen fourth:
-`template_forge` 100%, `ai_generated` 92.7%, `recycled` 83.0%, **`digital_edit` 30.8%**. The
-last one is the honest weak spot and is reported rather than averaged away.
+**Recall is below the human baseline, and that is the result.** Per family: `splice` 59.8%,
+`copy_move` 57.0%, **`recycled` 16.3%**. The recycled case is the one the pixel layer cannot
+see at all — it is a genuine, unaltered photograph — and it is caught, when it is caught, by
+the ledger cross-check rather than by forensics.
 
-**Side A — win probability**: ROC-AUC 0.745, PR-AUC 0.422 against a 19.7% base rate (≈2.1×
-lift), Brier 0.146 → 0.136 after isotonic calibration.
+**Abuse rings.** 1,000 rings over 4,535 entities sharing a device fingerprint. Chargeback
+rate inside a ring 6.73% against 3.40% outside — **1.98× lift**.
 
-**The rulebook finding.** 315 disputes worth **₹18.5 L** match two CE 3.0 data elements but
-have no Main anchor. Visa rejects them; a naive "any two of four" reading calls them
-winnable. See below.
+### What an earlier version of this README claimed
 
-**Cost Lab.** On the held-out set, the expected-value policy fights **60 cases** where
-"fight everything that qualifies" fights **159** — and still loses **₹1.9 L less**.
+It reported 97.3% recall at a 3.4% false-positive rate. That was measured on **our own
+synthetic fakes**, and it is what a generated corpus will do for you: the detector had
+learned the generator. On real photographs the same approach reaches 49.4%. The gap between
+those two numbers is the single most useful thing in this repository.
+
+[docs/METRICS.md](docs/METRICS.md) is still the **synthetic-run** report and is superseded by
+this section wherever the two disagree. The Cost Lab figures quoted elsewhere are from that
+same synthetic set and have not been recomputed on real data.
 
 ---
 
@@ -267,14 +308,18 @@ the rulebook in force when it was raised.
 
 ## Honest caveats
 
-- **All data is synthetic.** No public dataset carries the linked device/IP/account history
-  CE 3.0 is computed over, so the ledger was generated; the fake-receipt corpus was
-  generated too. Outcome labels come from a documented structural model, which makes the
-  Side A metrics **partly circular**. Mitigations (hidden issuer effect, large noise term,
-  customer-grouped splits) are described in [docs/MODEL_CARD.md](docs/MODEL_CARD.md).
-  Real-data validation is future work, not a solved problem.
-- **`digital_edit` generalises poorly** to unseen-family evaluation (30.8% recall). A small
-  localised splice looks nothing like the other fake families.
+- **The headline numbers are real; two inputs still are not.** Transactions and receipt
+  photographs are both real public data. But IEEE-CIS anonymises the purchase IP, so the
+  two-Main qualifying path **cannot be assessed at all** on this dataset, and it carries no
+  merchant-side account identifier. Its span is 182 days against a rule that needs priors
+  aged 120–364, which is why only 6,244 of 20,663 chargebacks are assessable. The receipt
+  manipulations are applied programmatically to real photographs rather than collected in
+  the wild.
+- **Recall is the weak side.** 49.4% overall and 16.3% on recycled receipts, against a 77.0%
+  human baseline. Half of real tampering is missed.
+- **A feature was removed for leaking.** A prior-chargeback feature lifted PR-AUC to 0.847.
+  Vesta propagates the fraud label across an account's transactions, so it restated the
+  answer rather than predicting it. Excluded; 0.475 reported instead.
 - **OCR is a real dependency.** Tesseract errors propagate into the arithmetic layer; that
   is why an OCR-derived flag alone cannot condemn a document (see below).
 - **The forensic verdict is deliberately conservative.** Accusing a customer of forgery is

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { get, inr, pct } from "../api";
 
 export type Row = {
@@ -39,6 +39,11 @@ export default function Disputes() {
           Ranked by rupees genuinely at stake — win probability × disputed amount — not by
           probability alone. A 90% chance on ₹300 deserves less attention than a 40% chance on
           ₹40,000.
+        </p>
+        <p className="note">
+          Cases here are the <strong>generated demo ledger</strong>, not IEEE-CIS — the real
+          data carries no device or IP history to qualify against. Measured real-data results
+          are on <Link to="/console/real">Real data</Link>.
         </p>
       </div>
 
