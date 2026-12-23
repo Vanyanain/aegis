@@ -1394,22 +1394,6 @@ html.fx-ready [data-reveal] { opacity: 0; }
 .dl-card-n.ok { color: #6fcfa6; }
 .dl-card-n span { font-family: var(--sans); font-size: 10.5px; font-weight: 400; color: #8e7380; }
 
-/* The gate the cards pass behind. */
-.dl-gate {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3;
-}
-.dl-gate-ring {
-  position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; border-radius: 50%;
-  background: rgba(194,69,111,.34); animation: dl-ring 2.6s ease-out infinite;
-}
-.dl-gate-core {
-  position: relative; display: grid; place-items: center;
-  width: 52px; height: 52px; border-radius: 50%;
-  background: var(--indigo); color: #fff;
-  font-family: var(--mono); font-size: 10px; font-weight: 700; line-height: 1.1;
-  text-align: center; box-shadow: 0 8px 28px rgba(194,69,111,.5);
-}
-
 @keyframes dl-flow {
   0%   { transform: translate(-50%, -50%) translateX(-1150px); opacity: 0; }
   22%  { opacity: 1; }
@@ -1423,11 +1407,6 @@ html.fx-ready [data-reveal] { opacity: 0; }
  * by 50, in from 50 -- one continuous swap, landing on the frame the card reaches the gate. */
 @keyframes dl-wait    { 0%, 46.5% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes dl-verdict { 0%, 50%   { opacity: 0; } 53.5%, 100% { opacity: 1; } }
-@keyframes dl-ring {
-  0%   { transform: translate(-50%,-50%) scale(.85); opacity: .6; }
-  100% { transform: translate(-50%,-50%) scale(2.1); opacity: 0; }
-}
-
 .dl-tally {
   display: grid; grid-template-columns: repeat(3, 1fr); align-items: start;
   gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line);

@@ -107,11 +107,6 @@ export default function DisputeLine({ q }: Props) {
             );
           })}
         </div>
-
-        <div className="dl-gate" aria-hidden="true">
-          <span className="dl-gate-ring" />
-          <span className="dl-gate-core">CE<br />3.0</span>
-        </div>
       </div>
 
       <div className="dl-tally">
