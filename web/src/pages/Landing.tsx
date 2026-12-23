@@ -82,7 +82,10 @@ function Scene({ id, src, kicker, stat, heading, children }: {
 }
 
 export default function Landing({ page = "home" }: { page?: PageKey }) {
-  const on = (k: PageKey) => page === k;
+  /* Home is the whole story in one scroll, as it always was. The header routes are focused
+     views of the same sections for anyone who wants to link to, or land on, just one of
+     them -- they are not meant to take the content off the front page. */
+  const on = (k: PageKey) => page === "home" || page === k;
 
   /* Switching route keeps the window's old scroll offset, so arriving from halfway down a
      long page would start the next one already scrolled past its heading. */
@@ -116,7 +119,7 @@ export default function Landing({ page = "home" }: { page?: PageKey }) {
           <Link to="/" className="lp-logo">AEGIS</Link>
           <nav className="lp-nav-links">
             {NAV.map((n) => (
-              <Link key={n.to} to={n.to} className={on(n.page) ? "on" : ""}>
+              <Link key={n.to} to={n.to} className={page === n.page ? "on" : ""}>
                 {n.label}
               </Link>
             ))}
@@ -322,7 +325,7 @@ export default function Landing({ page = "home" }: { page?: PageKey }) {
       </section>
       )}
 
-      <HinglishBot />
+      {on("home") && <HinglishBot />}
 
       {/* ---------------- final CTA, as the closing scene ---------------- */}
       <section className="scene scene-final">
