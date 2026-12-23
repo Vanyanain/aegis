@@ -258,6 +258,11 @@ async function start(host: HTMLDivElement, reduced: boolean): Promise<() => void
   };
   window.addEventListener("resize", onResize);
 
+  if (card) {
+    card.rotation.y = -0.2;
+    card.rotation.x = 0.07;
+  }
+
   /* Reduced motion gets the finished card: the information, none of the movement. */
   if (reduced) {
     draw(total);
@@ -288,12 +293,10 @@ async function start(host: HTMLDivElement, reduced: boolean): Promise<() => void
        frame on it. */
     if (!live || document.hidden) return;
     const t = (performance.now() - t0) / 1000;
-    if (card) {
-      /* Oscillation, not rotation: a full spin reads the type backwards for half of every
-         turn. */
-      card.rotation.y = -0.2 + Math.sin(t * 0.45) * 0.16;
-      card.rotation.x = 0.07 + Math.sin(t * 0.33) * 0.05;
-    }
+    /* The card is held still. It used to drift on two sine waves, but the only thing worth
+       watching here is the type arriving on its face, and a face that moves while text is
+       being written on it fights the reading. The pose is the midpoint the drift used to
+       swing around, so the card sits where it spent most of its time anyway. */
     draw((t % cycle) * CPS);
     renderer.render(scene, camera);
   };

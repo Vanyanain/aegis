@@ -2276,3 +2276,100 @@ html.fx-ready [data-reveal] { opacity: 0; }
 .lp-page > .case:first-of-type { padding-top: 54px; }
 .lp-page > section:first-of-type .sec-head,
 .lp-page > .case:first-of-type .case-head { margin-top: 0; }
+
+/* ---- Hinglish bot -----------------------------------------------------------------
+ * Deliberately the light surface at the end of the page: the closing CTA under it is the
+ * darkest thing on the site, and a light panel against it reads as a separate, friendlier
+ * thing to use rather than more of the same band. */
+.bot { background: var(--canvas); padding: 84px 0 92px; border-top: 1px solid var(--line); }
+.bot-head { max-width: 680px; margin: 0 auto 34px; text-align: center; }
+.bot-head .sec-sub { margin-left: auto; margin-right: auto; }
+
+.bot-box {
+  max-width: 720px;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px -42px rgba(70, 20, 44, 0.42);
+  overflow: hidden;
+}
+
+.bot-log {
+  height: 332px;
+  overflow-y: auto;
+  padding: 20px 20px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+}
+.bot-row { display: flex; }
+.bot-row-you { justify-content: flex-end; }
+.bot-bubble {
+  max-width: 82%;
+  padding: 12px 15px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.bot-bubble-bot { background: #fbf2f6; color: var(--ink); border: 1px solid rgba(184, 50, 94, 0.12); border-bottom-left-radius: 5px; }
+.bot-bubble-you { background: #b8325e; color: #fff; border-bottom-right-radius: 5px; }
+.bot-link { display: inline-block; margin-top: 9px; font-size: 13px; font-weight: 600; color: #b8325e; }
+.bot-link:hover { text-decoration: underline; }
+
+.bot-typing { display: flex; gap: 5px; align-items: center; padding: 15px; }
+.bot-typing i { width: 6px; height: 6px; border-radius: 50%; background: rgba(184, 50, 94, 0.45); animation: botDot 1.1s ease-in-out infinite; }
+.bot-typing i:nth-child(2) { animation-delay: 0.16s; }
+.bot-typing i:nth-child(3) { animation-delay: 0.32s; }
+@keyframes botDot { 0%, 60%, 100% { opacity: 0.3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+
+.bot-chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 12px 20px 0; }
+.bot-chip {
+  font-size: 12.5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 50, 94, 0.22);
+  background: #fff;
+  color: #9c2b50;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.bot-chip:hover:not(:disabled) { background: #fdf4f8; border-color: rgba(184, 50, 94, 0.45); }
+.bot-chip:disabled { opacity: 0.5; cursor: default; }
+
+.bot-form { display: flex; gap: 9px; padding: 14px 20px 18px; }
+.bot-input {
+  flex: 1;
+  padding: 11px 14px;
+  font-size: 14.5px;
+  font-family: inherit;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+.bot-input:focus { outline: 2px solid rgba(184, 50, 94, 0.5); outline-offset: 1px; border-color: transparent; }
+.bot-send {
+  padding: 11px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  color: #fff;
+  background: #b8325e;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.bot-send:disabled { opacity: 0.42; cursor: default; }
+.bot-chip:focus-visible, .bot-send:focus-visible { outline: 2px solid #b8325e; outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .bot { padding: 62px 0 68px; }
+  .bot-log { height: 300px; }
+  .bot-bubble { max-width: 90%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bot-typing i { animation: none; }
+  .bot-log { scroll-behavior: auto; }
+}

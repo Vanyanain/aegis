@@ -11,6 +11,7 @@ import EvidenceCard from "../components/EvidenceCard";
 import BloomBackdrop from "../components/BloomBackdrop";
 import FlowStory from "../components/FlowStory";
 import TheCase from "../components/TheCase";
+import HinglishBot from "../components/HinglishBot";
 import DisputeLine from "../components/DisputeLine";
 import Tally from "../components/Tally";
 
@@ -151,12 +152,6 @@ export default function Landing({ page = "home" }: { page?: PageKey }) {
           <div className="sec-head" data-reveal="rise">
             <div className="eyebrow">The pipeline</div>
             <h2 className="sec-h">Half of this runs before a dispute exists.</h2>
-            <p className="sec-sub">
-              Follow the data down. Every node carries what it actually produced in our
-              run, and the drop in the middle is the part no vendor markets: by the time a
-              chargeback arrives, the evidence that decides it was either captured months
-              ago or never captured at all.
-            </p>
           </div>
           <FlowStory q={q} rings={rings} sideb={sideb} />
         </div>
@@ -326,6 +321,8 @@ export default function Landing({ page = "home" }: { page?: PageKey }) {
         </div>
       </section>
       )}
+
+      <HinglishBot />
 
       {/* ---------------- final CTA, as the closing scene ---------------- */}
       <section className="scene scene-final">
