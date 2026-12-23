@@ -23,12 +23,17 @@ const Y_BOT = 330;
 const VB_W = 880;
 const VB_H = 470;
 const X = (i: number) => X0 + i * (NW + GAPX);
+const PERIOD_MS = 5000;
+const STEP_COUNT = 5;
 
 type N = { k: string; title: string; stat: string; label: string; row: 0 | 1; i: number };
 
 export default function FlowStory({ q, rings, sideb }: { q: Q; rings: any; sideb: any }) {
   const [active, setActive] = useState(0);
-  const marks = useRef<(HTMLElement | null)[]>([]);
+  const idx = useRef(0);
+  const holdRef = useRef(false);
+  const figure = useRef<HTMLDivElement | null>(null);
+  const seen = useRef(false);
 
   const nodes: N[] = [
     { k: "capture", title: "Checkout capture", stat: "2 fields", label: "decide everything", row: 0, i: 0 },
@@ -77,31 +82,37 @@ export default function FlowStory({ q, rings, sideb }: { q: Q; rings: any; sideb
     },
   ];
 
-  /* Each step owns a tall block in the left column; whichever is crossing the middle of
-     the viewport is the one the diagram shows. A midpoint test rather than "most visible"
-     keeps the switch crisp instead of hovering between two steps. */
+  /* The steps advance on their own. Scroll-driving them meant the diagram only moved
+     while the reader was moving, and at full width there is no longer a tall column of
+     copy beside it to scroll through -- so the loop runs, and hovering holds it. */
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    /* Held until the figure is actually on screen, so somebody scrolling down to it finds
+       it at step one rather than wherever an unwatched loop had got to. */
+    const io = new IntersectionObserver(
+      (es) => { seen.current = es.some((e) => e.isIntersecting); },
+      { threshold: 0.25 }
+    );
+    if (figure.current) io.observe(figure.current);
+
     let raf = 0;
-    const measure = () => {
-      raf = 0;
-      const line = window.innerHeight * 0.5;
-      let best = 0;
-      marks.current.forEach((el, i) => {
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        if (r.top <= line) best = i;
-      });
-      setActive((p) => (p === best ? p : best));
+    let t0 = performance.now();
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      // A hidden tab keeps its place instead of advancing unseen, and hovering the figure
+      // or the caption holds it so a step can be finished.
+      if (document.hidden || holdRef.current || !seen.current) {
+        t0 = now;
+        return;
+      }
+      if (now - t0 >= PERIOD_MS) {
+        t0 = now;
+        idx.current = (idx.current + 1) % STEP_COUNT;
+        setActive(idx.current);
+      }
     };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(measure); };
-    measure();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); io.disconnect(); };
   }, []);
 
   const step = steps[active];
@@ -110,26 +121,18 @@ export default function FlowStory({ q, rings, sideb }: { q: Q; rings: any; sideb
 
   return (
     <div className="flow">
-      <div className="flow-copy">
-        {steps.map((s, i) => (
-          <div
-            className={`flow-step${i === active ? " is-on" : ""}`}
-            key={s.t}
-            ref={(el) => { marks.current[i] = el; }}
-          >
-            <div className="flow-n">{String(i + 1).padStart(2, "0")}</div>
-            <h3 className="flow-t">{s.t}</h3>
-            <p className="flow-b">{s.b}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="flow-panelwrap">
+      <div
+        className="flow-figure"
+        ref={figure}
+        onMouseEnter={() => (holdRef.current = true)}
+        onMouseLeave={() => (holdRef.current = false)}
+      >
         <div className="flow-panel">
           <div className="flow-panel-head">
-            <span className="flow-tag">{active < 4 ? "Before the dispute exists" : "After it arrives"}</span>
+            <span className="flow-tag">The data path</span>
             <span className="flow-count">{active + 1} / {steps.length}</span>
           </div>
+          <div className="flow-scroll">
           <svg viewBox={`0 0 ${VB_W} ${VB_H}`} className="flow-svg" role="img"
                aria-label="How the data moves through the pipeline">
             <defs>
@@ -183,6 +186,29 @@ export default function FlowStory({ q, rings, sideb }: { q: Q; rings: any; sideb
               );
             })}
           </svg>
+        </div>
+        </div>
+
+        <div className="flow-caption" aria-live="polite">
+          {steps.map((s2, i) => (
+            <div className={`flow-cap${i === active ? " is-on" : ""}`} key={s2.t} aria-hidden={i !== active}>
+              <div className="flow-n">{String(i + 1).padStart(2, "0")}</div>
+              <h3 className="flow-t">{s2.t}</h3>
+              <p className="flow-b">{s2.b}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="flow-dots">
+          {steps.map((s2, i) => (
+            <button
+              key={s2.t}
+              className={`flow-dot${i === active ? " is-on" : ""}`}
+              aria-label={`Step ${i + 1}: ${s2.t}`}
+              aria-current={i === active}
+              onClick={() => { idx.current = i; setActive(i); }}
+            />
+          ))}
         </div>
       </div>
     </div>
