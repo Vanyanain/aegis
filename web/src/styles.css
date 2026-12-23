@@ -823,7 +823,7 @@ details summary::-webkit-details-marker { color: var(--ink-4); }
   font-size: clamp(13.5px, 1.5vw, 16px);
   color: rgba(255, 255, 255, .74);
   max-width: 56ch;
-  margin: 18px auto 0;
+  margin: 12px auto 0;
   line-height: 1.6;
   text-shadow: 0 2px 20px rgba(0, 0, 0, .8);
 }
@@ -1994,21 +1994,34 @@ html.fx-ready [data-reveal] { opacity: 0; }
 }
 
 /* ---- FlowStory: full-width diagram, caption cycling underneath ---- */
-.flow { margin-top: clamp(22px, 3vh, 40px); }
-.flow-figure { max-width: 100%; }
+#pipeline { padding-top: 26px; padding-bottom: 30px; }
+#pipeline .sec-head { margin-bottom: 0; }
+#pipeline .sec-h { font-size: clamp(26px, 2.6vw, 38px); line-height: 1.1; }
+.flow { margin-top: 12px; }
+
+/* The whole block is meant to be read in one screen: heading, diagram, caption, dots.
+   The diagram is the only part that can give, so it is sized from the height left over
+   rather than always filling the column. 0.534 is the viewBox ratio (470/880), so dividing
+   the leftover height by it gives the width that produces exactly that height. It never
+   grows past the 968px it had before. */
+.flow-figure {
+  --flow-chrome: 424px;  /* measured: 352px of chrome + the 62px header + a little slack */
+  max-width: min(100%, calc((100vh - var(--flow-chrome)) / 0.534));
+  margin: 0 auto;
+}
 
 .flow-panel {
   background: #140d12;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 18px;
-  padding: 16px 16px 20px;
+  padding: 12px 14px 14px;
   box-shadow: 0 26px 60px -34px rgba(20, 6, 14, 0.7);
 }
 .flow-panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 2px 8px 14px;
+  padding: 2px 6px 10px;
 }
 .flow-tag, .flow-count {
   font: 11px ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -2023,7 +2036,7 @@ html.fx-ready [data-reveal] { opacity: 0; }
    nothing below it moves as the loop runs. */
 .flow-caption {
   display: grid;
-  margin: clamp(22px, 3.2vh, 40px) auto 0;
+  margin: 18px auto 0;
   max-width: 72ch;
   text-align: center;
 }
@@ -2040,21 +2053,21 @@ html.fx-ready [data-reveal] { opacity: 0; }
   font-size: 12px;
   letter-spacing: 0.1em;
   color: #c2547c;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 .flow-t {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 500;
-  font-size: clamp(23px, 2.3vw, 33px);
-  line-height: 1.14;
+  font-size: clamp(18px, 1.7vw, 24px);
+  line-height: 1.15;
   letter-spacing: -0.015em;
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   color: #1d1016;
 }
 .flow-b {
   margin: 0 auto;
-  font-size: 15.5px;
-  line-height: 1.62;
+  font-size: 14px;
+  line-height: 1.5;
   color: rgba(29, 16, 22, 0.66);
   max-width: 62ch;
 }
@@ -2063,7 +2076,7 @@ html.fx-ready [data-reveal] { opacity: 0; }
   display: flex;
   justify-content: center;
   gap: 9px;
-  margin-top: clamp(18px, 2.4vh, 28px);
+  margin-top: 10px;
 }
 .flow-dot {
   width: 30px;
@@ -2128,6 +2141,7 @@ html.fx-ready [data-reveal] { opacity: 0; }
 /* The diagram cannot usefully shrink to a phone: at 375px its node titles render at
    4.2px. Below this it keeps a legible size and scrolls sideways instead. */
 @media (max-width: 860px) {
+  .flow-figure { max-width: 100%; }
   .flow-panel { padding: 16px 0 18px; }
   .flow-panel-head { padding: 2px 16px 14px; }
   .flow-scroll {
