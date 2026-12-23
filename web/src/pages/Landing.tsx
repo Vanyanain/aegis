@@ -10,6 +10,7 @@ import RayField from "../components/RayField";
 import EvidenceCard from "../components/EvidenceCard";
 import BloomBackdrop from "../components/BloomBackdrop";
 import FlowStory from "../components/FlowStory";
+import TheCase from "../components/TheCase";
 import DisputeLine from "../components/DisputeLine";
 import Tally from "../components/Tally";
 
@@ -229,84 +230,7 @@ export default function Landing() {
       </section>
 
       {/* ---------------- the problem, as a scene ---------------- */}
-      <Scene
-        id="problem"
-        src="/video/bg-macro.mp4"
-        kicker="The problem"
-        heading="The only rule that wins is decided months before the fight."
-      >
-        <p className="scene-p" data-reveal="rise">
-          Compelling Evidence 3.0 needs two prior undisputed transactions on the same
-          credential, aged 120&ndash;364 days, matching the disputed order on specific data
-          elements. Most merchants discover at dispute time that their pipeline never stored
-          a device fingerprint. By then it is four months too late to fix.
-        </p>
-      </Scene>
-
-      <Scene
-        src="/video/bg-gate.mp4"
-        kicker="And the evidence itself"
-        stat="70.8%"
-        heading="of flagged fake receipts are now AI-generated."
-      >
-        <p className="scene-p" data-reveal="rise">
-          Up from zero in March 2025. When a customer submits a &ldquo;damaged item&rdquo;
-          photo or a fabricated receipt, no merchant dispute tool checks whether it is real.
-        </p>
-        <p className="scene-p" data-reveal="rise">
-          A <strong>recycled receipt</strong> &mdash; genuine, unaltered, from a different
-          real order &mdash; is forensically perfect. No pixel-level method will ever flag
-          it. AEGIS catches it because it holds the transaction ledger and can check the
-          amount, date and merchant against the actual charge.
-        </p>
-      </Scene>
-
-      {/* ---------------- numbers ---------------- */}
-      <section className="sec-tint" id="numbers" data-parallax="0.05">
-        <div className="lp-wrap">
-          <div className="sec-head" data-reveal="rise">
-            <div className="eyebrow">The finding</div>
-            <h2 className="sec-h">We ran Visa's actual gate over real chargebacks.</h2>
-            <p className="sec-sub">
-              590,540 real card-not-present transactions from IEEE-CIS, whose fraud label the
-              data provider defines as a reported chargeback. This is a rules computation,
-              not a model — the result is a fact about the data.
-            </p>
-          </div>
-
-          {q ? (
-            <div className="lp-funnel" data-reveal="rise">
-              {[
-                { n: count(q.n_chargebacks), l: "real chargebacks" },
-                { n: count(q.n_assessable), l: "assessable" },
-                { n: String(q.funnel.cleared_prior_gate), l: "clear the history gate" },
-                { n: String(q.funnel.qualified), l: "actually qualify", hot: true },
-              ].map((st, i) => (
-                <div className="lp-funnel-step" key={i}>
-                  <div className={`lp-funnel-n ${st.hot ? "hot" : ""}`}>{st.n}</div>
-                  <div className="lp-funnel-l">{st.l}</div>
-                  {i < 3 && <div className="lp-funnel-arrow">→</div>}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="lp-funnel-skeleton">loading live results…</div>
-          )}
-
-          {q && (
-            <div className="lp-callout" data-reveal="swing">
-              <strong>
-                {q.funnel.blocked_no_main_anchor} of the {q.funnel.cleared_prior_gate} cases
-                that clear the history gate fail for one reason: no IP or device was ever
-                captured.
-              </strong>{" "}
-              A tool reading the rule as “any two of four” — a common misreading — tells the
-              merchant to fight all {q.naive_false_positives} of them. Every one would be
-              filed and lost.
-            </div>
-          )}
-        </div>
-      </section>
+      <TheCase q={q} />
 
       {/* ---------------- the two sides ---------------- */}
       <section className="sec" id="evidence" data-parallax="0.06">

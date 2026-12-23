@@ -2145,3 +2145,123 @@ html.fx-ready [data-reveal] { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .flow-edge.is-on line, .flow-edge.is-on path { animation: none; }
 }
+
+/* ---- The case: problem, evidence and finding, side by side on one dark page ---- */
+.case {
+  background: #140d12;
+  color: #f6eef2;
+  padding: clamp(60px, 9vh, 112px) 0 clamp(64px, 10vh, 124px);
+}
+.case-head { margin-bottom: clamp(30px, 4.5vh, 56px); }
+.case-eyebrow { color: #d98aa6; }
+.case-h {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  font-size: clamp(30px, 3.4vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  margin: 10px 0 0;
+  color: #fff;
+  max-width: 18em;
+}
+.case-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 24px);
+}
+.case-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(24px, 2.2vw, 36px);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  /* The glow sits at the top of the card so the eye starts at the figure, which is the
+     part of each card that carries the argument. */
+  background:
+    radial-gradient(120% 86% at 50% -8%, rgba(194, 69, 111, 0.38), rgba(194, 69, 111, 0) 62%),
+    rgba(255, 255, 255, 0.025);
+  overflow: hidden;
+}
+.case-k {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(246, 238, 242, 0.5);
+  margin-bottom: clamp(26px, 4vw, 48px);
+}
+.case-big {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(46px, 5vw, 72px);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  color: #fff;
+  margin-bottom: 20px;
+}
+.case-big-sm { font-size: clamp(34px, 3.6vw, 52px); }
+.case-big-sm span {
+  display: block;
+  font-size: 0.34em;
+  letter-spacing: 0.02em;
+  color: rgba(246, 238, 242, 0.5);
+  margin-top: 6px;
+}
+.case-t {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  font-size: clamp(19px, 1.6vw, 24px);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+  margin: 0 0 14px;
+  color: #f8e9f0;
+}
+.case-p {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: rgba(246, 238, 242, 0.6);
+}
+.case-p strong { color: rgba(246, 238, 242, 0.88); font-weight: 600; }
+.case-note {
+  margin: auto 0 0;                 /* pinned to the card foot, whatever the card's height */
+  padding: 14px 16px;
+  border-radius: 11px;
+  background: rgba(194, 69, 111, 0.14);
+  border: 1px solid rgba(224, 116, 155, 0.3);
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(246, 238, 242, 0.68);
+}
+.case-note strong { color: #ffd9e6; font-weight: 600; }
+
+/* The funnel reads as rungs rather than a row: in a card there is height to spare and no
+   width, which is the opposite of the section it came from. */
+.case-chain { margin-bottom: 22px; }
+.case-rung {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.case-rung:last-child { border-bottom: 0; }
+.case-rung-n {
+  font-family: Georgia, serif;
+  font-size: 25px;
+  letter-spacing: -0.02em;
+  color: rgba(246, 238, 242, 0.72);
+  min-width: 86px;
+}
+.case-rung-l {
+  font-size: 12.5px;
+  color: rgba(246, 238, 242, 0.45);
+}
+.case-rung.is-hot .case-rung-n { color: #ff9ebd; font-size: 34px; }
+.case-rung.is-hot .case-rung-l { color: rgba(255, 158, 189, 0.8); }
+
+@media (max-width: 1020px) {
+  .case-grid { grid-template-columns: 1fr; gap: 16px; }
+  .case-k { margin-bottom: 22px; }
+  .case-note { margin-top: 16px; }
+}
