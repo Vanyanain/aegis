@@ -1602,9 +1602,9 @@ html.fx-ready [data-reveal] { opacity: 0; }
  * so the number arrives as an object rather than as text. */
 .gw-right { display: flex; justify-content: center; }
 .gw-capsule {
-  width: 284px;
-  padding: 44px 32px;
-  border-radius: 150px;
+  width: 300px;
+  padding: 34px 30px;
+  border-radius: 18px;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(3px);
@@ -1685,67 +1685,17 @@ html.fx-ready [data-reveal] { opacity: 0; }
 .gw-dot:hover { background: rgba(255, 255, 255, 0.5); transform: scaleY(1.9); }
 .gw-dot.on { background: rgba(255, 255, 255, 0.92); }
 
-/* The countdown ring, from the portfolio2 reference. It replaces the next-arrow because an
- * arrow asks to be clicked, and this walk advances on its own -- the ring says so before it
- * happens instead of surprising the reader mid-sentence. It is still a button: auto-moving
- * content needs a way to stop it (WCAG 2.2.2), and the arrow never offered one. */
-.gw-ring-btn {
-  position: relative;
-  width: 46px; height: 46px;
-  border: 0; padding: 0;
-  background: none;
-  color: #fff;
-  cursor: pointer;
-  display: grid; place-items: center;
-  transition: transform 0.18s ease;
-}
-.gw-ring-btn svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.gw-ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.2); stroke-width: 2; }
-.gw-ring {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.85);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 97.4;
-  stroke-dashoffset: 97.4;
-}
-.gw-secs {
-  font-family: var(--mono);
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.82);
-  line-height: 1;
-}
-/* Paused swaps the seconds for a pause glyph drawn in CSS, so there is no second icon to
- * load and the control never changes size. */
-.gw-pausebar { display: none; }
-.gw-ring-btn.is-paused .gw-secs { visibility: hidden; }
-.gw-ring-btn.is-paused .gw-pausebar {
-  display: block;
-  width: 9px; height: 11px;
-  border-left: 3px solid rgba(255, 255, 255, 0.85);
-  border-right: 3px solid rgba(255, 255, 255, 0.85);
-}
-.gw-ring-btn:hover { transform: scale(1.08); }
-.gw-ring-btn:active { transform: scale(0.94); }
-
-/* The default focus ring is a blue halo that belongs to no palette on this page. */
-.gw-ring-btn:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.9);
-  outline-offset: 4px;
-  border-radius: 50%;
-}
 .gw-dot:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.9);
   outline-offset: 3px;
   border-radius: 4px;
 }
-.gw-ring-btn:focus:not(:focus-visible),
 .gw-dot:focus:not(:focus-visible) { outline: none; }
 
 @media (max-width: 900px) {
   .gw-inner { grid-template-columns: 1fr; gap: 34px; min-height: 0; padding-top: 8px; }
   .gw-title { font-size: 1.9rem; }
-  .gw-capsule { width: 100%; max-width: 320px; border-radius: 28px; padding: 32px 26px; }
+  .gw-capsule { width: 100%; max-width: 320px; border-radius: 18px; padding: 30px 26px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

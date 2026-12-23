@@ -126,10 +126,9 @@ const SLIDES: Slide[] = [
 ];
 
 const EXIT_MS = 420;
-const PERIOD_MS = 7000;
+const PERIOD_MS = 3000;
 /* Circumference of the r=15.5 ring in the 36x36 viewBox, so stroke-dashoffset maps
  * straight onto fraction-of-period. */
-const RING_LEN = 97.4;
 
 function count(n: number) {
   return n.toLocaleString("en-IN");
@@ -138,13 +137,10 @@ function count(n: number) {
 export default function GapWalk({ q }: { q: Qual | null }) {
   const [idx, setIdx] = useState(0);
   const [leaving, setLeaving] = useState(false);
-  const [paused, setPaused] = useState(false);
 
   const pending = useRef<number | null>(null);
   const exitTimer = useRef<number | null>(null);
   const host = useRef<HTMLDivElement | null>(null);
-  const ring = useRef<SVGCircleElement | null>(null);
-  const secs = useRef<HTMLSpanElement | null>(null);
 
   /* The loop reads these every frame. Refs, not state, so it never has to be rebuilt and
    * the countdown never re-renders the slide. */
@@ -223,7 +219,6 @@ export default function GapWalk({ q }: { q: Qual | null }) {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       pausedRef.current = true;
-      setPaused(true);
     }
   }, []);
 
@@ -254,12 +249,6 @@ export default function GapWalk({ q }: { q: Qual | null }) {
       if (held) t0 = now;
       const el2 = Math.min(now - t0, PERIOD_MS);
 
-      if (ring.current) {
-        ring.current.style.strokeDashoffset = String(RING_LEN * (1 - (held ? 0 : el2 / PERIOD_MS)));
-      }
-      if (secs.current) {
-        secs.current.textContent = held ? "—" : String(Math.max(1, Math.ceil((PERIOD_MS - el2) / 1000)));
-      }
 
       if (!held && el2 >= PERIOD_MS) {
         t0 = now;
@@ -347,23 +336,6 @@ export default function GapWalk({ q }: { q: Qual | null }) {
             />
           ))}
         </div>
-        <button
-          className={"gw-ring-btn " + (paused ? "is-paused" : "")}
-          onClick={() => {
-            pausedRef.current = !pausedRef.current;
-            setPaused(pausedRef.current);
-          }}
-          aria-pressed={paused}
-          aria-label={paused ? "Resume the slideshow" : "Pause the slideshow"}
-          title={paused ? "Resume" : "Pause"}
-        >
-          <svg viewBox="0 0 36 36" aria-hidden="true">
-            <circle className="gw-ring-bg" cx="18" cy="18" r="15.5" />
-            <circle className="gw-ring" ref={ring} cx="18" cy="18" r="15.5" />
-          </svg>
-          <span className="gw-secs" ref={secs} aria-hidden>—</span>
-          <span className="gw-pausebar" aria-hidden />
-        </button>
       </div>
     </div>
   );
