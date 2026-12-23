@@ -2281,12 +2281,12 @@ html.fx-ready [data-reveal] { opacity: 0; }
  * Deliberately the light surface at the end of the page: the closing CTA under it is the
  * darkest thing on the site, and a light panel against it reads as a separate, friendlier
  * thing to use rather than more of the same band. */
-.bot { background: var(--canvas); padding: 84px 0 92px; border-top: 1px solid var(--line); }
-.bot-head { max-width: 680px; margin: 0 auto 34px; text-align: center; }
+.bot { background: var(--canvas); padding: 56px 0 60px; border-top: 1px solid var(--line); }
+.bot-head { max-width: 620px; margin: 0 auto 24px; text-align: center; }
 .bot-head .sec-sub { margin-left: auto; margin-right: auto; }
 
 .bot-box {
-  max-width: 720px;
+  max-width: 580px;
   margin: 0 auto;
   background: #fff;
   border: 1px solid var(--line);
@@ -2296,22 +2296,22 @@ html.fx-ready [data-reveal] { opacity: 0; }
 }
 
 .bot-log {
-  height: 332px;
+  height: 244px;
   overflow-y: auto;
-  padding: 20px 20px 6px;
+  padding: 15px 16px 4px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 9px;
   scroll-behavior: smooth;
 }
 .bot-row { display: flex; }
 .bot-row-you { justify-content: flex-end; }
 .bot-bubble {
   max-width: 82%;
-  padding: 12px 15px;
-  border-radius: 14px;
-  font-size: 14.5px;
-  line-height: 1.6;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 13.4px;
+  line-height: 1.55;
 }
 .bot-bubble-bot { background: #fbf2f6; color: var(--ink); border: 1px solid rgba(184, 50, 94, 0.12); border-bottom-left-radius: 5px; }
 .bot-bubble-you { background: #b8325e; color: #fff; border-bottom-right-radius: 5px; }
@@ -2324,10 +2324,10 @@ html.fx-ready [data-reveal] { opacity: 0; }
 .bot-typing i:nth-child(3) { animation-delay: 0.32s; }
 @keyframes botDot { 0%, 60%, 100% { opacity: 0.3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
 
-.bot-chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 12px 20px 0; }
+.bot-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 9px 16px 0; }
 .bot-chip {
-  font-size: 12.5px;
-  padding: 7px 12px;
+  font-size: 11.6px;
+  padding: 5px 10px;
   border-radius: 999px;
   border: 1px solid rgba(184, 50, 94, 0.22);
   background: #fff;
@@ -2338,11 +2338,11 @@ html.fx-ready [data-reveal] { opacity: 0; }
 .bot-chip:hover:not(:disabled) { background: #fdf4f8; border-color: rgba(184, 50, 94, 0.45); }
 .bot-chip:disabled { opacity: 0.5; cursor: default; }
 
-.bot-form { display: flex; gap: 9px; padding: 14px 20px 18px; }
+.bot-form { display: flex; gap: 7px; padding: 11px 16px 14px; }
 .bot-input {
   flex: 1;
-  padding: 11px 14px;
-  font-size: 14.5px;
+  padding: 9px 12px;
+  font-size: 13.4px;
   font-family: inherit;
   color: var(--ink);
   border: 1px solid var(--line);
@@ -2351,8 +2351,8 @@ html.fx-ready [data-reveal] { opacity: 0; }
 }
 .bot-input:focus { outline: 2px solid rgba(184, 50, 94, 0.5); outline-offset: 1px; border-color: transparent; }
 .bot-send {
-  padding: 11px 20px;
-  font-size: 14px;
+  padding: 9px 16px;
+  font-size: 13px;
   font-weight: 600;
   font-family: inherit;
   color: #fff;
@@ -2365,8 +2365,8 @@ html.fx-ready [data-reveal] { opacity: 0; }
 .bot-chip:focus-visible, .bot-send:focus-visible { outline: 2px solid #b8325e; outline-offset: 2px; }
 
 @media (max-width: 640px) {
-  .bot { padding: 62px 0 68px; }
-  .bot-log { height: 300px; }
+  .bot { padding: 44px 0 48px; }
+  .bot-log { height: 226px; }
   .bot-bubble { max-width: 90%; }
 }
 @media (prefers-reduced-motion: reduce) {

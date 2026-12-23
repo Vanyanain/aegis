@@ -11,7 +11,7 @@ import EvidenceCard from "../components/EvidenceCard";
 import BloomBackdrop from "../components/BloomBackdrop";
 import FlowStory from "../components/FlowStory";
 import TheCase from "../components/TheCase";
-import HinglishBot from "../components/HinglishBot";
+import AskBot from "../components/AskBot";
 import DisputeLine from "../components/DisputeLine";
 import Tally from "../components/Tally";
 
@@ -112,7 +112,12 @@ export default function Landing({ page = "home" }: { page?: PageKey }) {
 
   return (
     <div className={on("home") ? "lp" : "lp lp-page"}>
-      <ScrollFX />
+      {/* Keyed by page. ScrollFX registers every [data-reveal] element once, when it mounts,
+          and the reveal tween starts them at opacity 0. On a click-through to another route
+          the new sections had never been registered, so nothing ever un-hid them and the
+          page arrived blank -- only a full reload looked right, which is why this survived
+          testing. Remounting re-registers them; its cleanup reverts the gsap context. */}
+      <ScrollFX key={page} />
 
       <header className="lp-nav">
         <div className="lp-wrap lp-nav-inner">
@@ -325,7 +330,7 @@ export default function Landing({ page = "home" }: { page?: PageKey }) {
       </section>
       )}
 
-      {on("home") && <HinglishBot />}
+      {on("home") && <AskBot />}
 
       {/* ---------------- final CTA, as the closing scene ---------------- */}
       <section className="scene scene-final">
