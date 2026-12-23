@@ -1,4 +1,4 @@
-import { NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import Landing from "./pages/Landing";
 import Overview from "./pages/Overview";
 import RealData from "./pages/RealData";
@@ -83,7 +83,16 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
+      <Route path="/walk" element={<Landing page="walk" />} />
+      <Route path="/rule" element={<Landing page="rule" />} />
+      <Route path="/problem" element={<Landing page="problem" />} />
+      <Route path="/evidence" element={<Landing page="evidence" />} />
+      <Route path="/results" element={<Landing page="results" />} />
+      <Route path="/method" element={<Landing page="method" />} />
       <Route path="/console/*" element={<Console embedded={embedded} />} />
+      {/* Now that the header links are routes, a mistyped or stale one is reachable. Without
+          this it rendered nothing at all: no header, no footer, a blank white page. */}
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

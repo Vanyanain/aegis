@@ -38,20 +38,24 @@ type Qual = {
 type Rings = { lift: number; n_rings: number };
 type SideB = { held_out: { recall: number; precision: number; fpr: number } };
 
-/* The header links scroll; they do not navigate.
+/* The header links are now routes, not scroll targets. Each one is a page of its own, so
+ * a link can be opened in a new tab, bookmarked, or sent to somebody and land on the thing
+ * it names rather than on a scroll position partway down one very long document.
  *
- * This app mounts under HashRouter, where the location hash IS the route. An ordinary
- * href="#numbers" therefore asked the router for a page called /numbers, found no match,
- * and left the visitor on a blank screen -- which is why every header link went nowhere.
- * Keeping the href (middle-click, copy link, and the status bar all still work) and
- * handling the click ourselves gives the link the behaviour it advertises. */
-const NAV = [
-  { id: "walk", label: "Where they stop" },
-  { id: "gate", label: "Try the rule" },
-  { id: "problem", label: "The problem" },
-  { id: "evidence", label: "Evidence" },
-  { id: "numbers", label: "Results" },
-  { id: "honesty", label: "Method" },
+ * Two of the old links pointed inside the same section: "The problem" at the merged case
+ * section and "Results" at a card within it. Splitting those apart again would undo that
+ * merge, so "Results" now goes to the evaluation band, which is what the results actually
+ * are, and "Method" to the pipeline, which is how they were produced. */
+export type PageKey =
+  | "home" | "walk" | "rule" | "problem" | "evidence" | "results" | "method";
+
+const NAV: { to: string; page: PageKey; label: string }[] = [
+  { to: "/walk", page: "walk", label: "Where they stop" },
+  { to: "/rule", page: "rule", label: "Try the rule" },
+  { to: "/problem", page: "problem", label: "The problem" },
+  { to: "/evidence", page: "evidence", label: "Evidence" },
+  { to: "/results", page: "results", label: "Results" },
+  { to: "/method", page: "method", label: "Method" },
 ];
 
 /* A full-bleed footage section. Scrolling moves through a scene rather than past a card.
@@ -76,12 +80,18 @@ function Scene({ id, src, kicker, stat, heading, children }: {
   );
 }
 
-export default function Landing() {
+export default function Landing({ page = "home" }: { page?: PageKey }) {
+  const on = (k: PageKey) => page === k;
+
+  /* Switching route keeps the window's old scroll offset, so arriving from halfway down a
+     long page would start the next one already scrolled past its heading. */
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [page]);
   const [q, setQ] = useState<Qual | null>(null);
   const [rings, setRings] = useState<Rings | null>(null);
   const [sideb, setSideb] = useState<SideB | null>(null);
   const [a, setA] = useState<any>(null);
-  const [here, setHere] = useState("");
 
   useEffect(() => {
     get<any>("/api/real/metrics")
@@ -94,60 +104,30 @@ export default function Landing() {
       .catch(() => {});
   }, []);
 
-  const jump = (e: React.MouseEvent, id: string) => {
-    e.preventDefault();
-    const el = document.getElementById(id);
-    if (!el) return;
-    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
-  };
-
-  // Light the link for whatever section is on screen, so the header reports position
-  // rather than just offering destinations.
-  useEffect(() => {
-    const els = NAV.map((n) => document.getElementById(n.id)).filter(Boolean) as HTMLElement[];
-    if (!els.length) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        const seen = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (seen) setHere(seen.target.id);
-      },
-      { rootMargin: "-62px 0px -55% 0px", threshold: [0.12, 0.5] }
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-
   // HashRouter reads its query string from inside the hash, so ?embed=1 goes after the route.
 
   return (
-    <div className="lp">
+    <div className={on("home") ? "lp" : "lp lp-page"}>
       <ScrollFX />
 
       <header className="lp-nav">
         <div className="lp-wrap lp-nav-inner">
-          <div className="lp-logo">AEGIS</div>
+          <Link to="/" className="lp-logo">AEGIS</Link>
           <nav className="lp-nav-links">
             {NAV.map((n) => (
-              <a
-                key={n.id}
-                href={`#${n.id}`}
-                className={here === n.id ? "on" : ""}
-                onClick={(e) => jump(e, n.id)}
-              >
+              <Link key={n.to} to={n.to} className={on(n.page) ? "on" : ""}>
                 {n.label}
-              </a>
+              </Link>
             ))}
           </nav>
           <Link to="/console" className="lp-btn lp-btn-primary">Open console</Link>
         </div>
       </header>
 
-      <EntryHero />
+      {on("home") && <EntryHero />}
 
       {/* ---------------- live product frame ---------------- */}
+      {on("home") && (
       <section className="sec" id="tour">
         <div className="lp-wrap">
           <div className="sec-head" data-reveal="rise">
@@ -162,8 +142,10 @@ export default function Landing() {
           <Tour />
         </div>
       </section>
+      )}
 
       {/* ---------------- the system as a flow ---------------- */}
+      {on("method") && (
       <section className="sec" id="pipeline">
         <div className="lp-wrap">
           <div className="sec-head" data-reveal="rise">
@@ -179,8 +161,10 @@ export default function Landing() {
           <FlowStory q={q} rings={rings} sideb={sideb} />
         </div>
       </section>
+      )}
 
       {/* ---------------- the gate, running ---------------- */}
+      {on("method") && (
       <section className="sec-tint" id="line">
         <div className="lp-wrap">
           <div className="sec-head" data-reveal="rise">
@@ -196,8 +180,10 @@ export default function Landing() {
           <DisputeLine q={q} />
         </div>
       </section>
+      )}
 
       {/* ---------------- each wall, one at a time ---------------- */}
+      {on("walk") && (
       <section className="sec-flush" id="walk">
         <div className="lp-wrap">
           <div className="sec-head" data-reveal="rise">
@@ -212,8 +198,10 @@ export default function Landing() {
         </div>
         <GapWalk q={q} />
       </section>
+      )}
 
       {/* ---------------- the rule, made playable ---------------- */}
+      {on("rule") && (
       <section className="sec" id="gate">
         <div className="lp-wrap">
           <div className="sec-head" data-reveal="rise">
@@ -228,11 +216,13 @@ export default function Landing() {
           <GateLab />
         </div>
       </section>
+      )}
 
       {/* ---------------- the problem, as a scene ---------------- */}
-      <TheCase q={q} />
+      {on("problem") && <TheCase q={q} />}
 
       {/* ---------------- the two sides ---------------- */}
+      {on("evidence") && (
       <section className="sec" id="evidence" data-parallax="0.06">
         <div className="lp-wrap">
           <div className="ev-split">
@@ -279,8 +269,10 @@ export default function Landing() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ---------------- method / honesty ---------------- */}
+      {on("results") && (
       <section className="lp-band lp-band-dark has-rays" id="honesty" data-parallax="0.05">
         <RayField />
         <div className="lp-wrap">
@@ -333,6 +325,7 @@ export default function Landing() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ---------------- final CTA, as the closing scene ---------------- */}
       <section className="scene scene-final">
@@ -357,7 +350,7 @@ export default function Landing() {
       <footer className="lp-footer">
         <div className="lp-wrap">
           <div className="lp-footer-top">
-            <div className="lp-logo">AEGIS</div>
+            <Link to="/" className="lp-logo">AEGIS</Link>
             <div className="lp-footer-links">
               <Link to="/console">Console</Link>
               <Link to="/console/metrics">Metrics</Link>

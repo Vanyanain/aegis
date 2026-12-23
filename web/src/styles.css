@@ -413,7 +413,25 @@ details summary::-webkit-details-marker { color: var(--ink-4); }
 
 /* Anchor targets stop clear of the 62px sticky header instead of sliding under it. */
 #tour, #pipeline, #line, #gate, #problem, #evidence, #numbers, #honesty { scroll-margin-top: 62px; }
-@media (max-width: 860px) { .lp-nav-links { display: none; } }
+/* These used to be scroll anchors, so hiding them on a phone cost nothing -- the reader
+   could scroll to the same place. They are now the only route to six separate pages, so
+   hidden means unreachable. They become a scrolling strip under the header row instead. */
+@media (max-width: 860px) {
+  .lp-nav-inner { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 8px; gap: 10px 18px; }
+  .lp-nav-links {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    gap: 18px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .lp-nav-links::-webkit-scrollbar { display: none; }
+  .lp-nav-links a { white-space: nowrap; font-size: 13px; }
+  .lp-logo { margin-right: auto; }
+}
 
 .lp-btn {
   display: inline-flex; align-items: center; justify-content: center;
@@ -2247,3 +2265,14 @@ html.fx-ready [data-reveal] { opacity: 0; }
   .case-k { margin-bottom: 22px; }
   .case-note { margin-top: 16px; }
 }
+
+/* ---- page starts ------------------------------------------------------------------
+ * The sections were built for one continuous scroll, where 118px above a heading is the
+ * gap from the section before it. Opened as a page there is nothing above to be spaced
+ * from, so that padding is just empty screen under the header. Measured across the six
+ * pages it ran from 69px to 176px; this settles them to one value. The home page keeps
+ * its full-height hero. */
+.lp-page > section:first-of-type,
+.lp-page > .case:first-of-type { padding-top: 54px; }
+.lp-page > section:first-of-type .sec-head,
+.lp-page > .case:first-of-type .case-head { margin-top: 0; }
